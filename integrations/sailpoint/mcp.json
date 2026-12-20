@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "sailpoint-intel": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote@0.8.7",
+        "https://mcp.sailpoint.com/latest/intelligence/mcp",
+        "13509",
+        "--static-oauth-client-info",
+        "{\"client_id\": \"${SAILPOINT_MCP_CLIENT_ID}\"}",
+        "--static-oauth-client-metadata",
+        "{\"scope\": \"sp:identity-sec-intel:read\"}"
+      ]
+    }
+  }
+}

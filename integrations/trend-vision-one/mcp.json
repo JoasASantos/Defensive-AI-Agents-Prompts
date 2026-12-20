@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "trend-vision-one": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-e", "TREND_VISION_ONE_API_KEY",
+        "ghcr.io/trendmicro/vision-one-mcp-server",
+        "-region", "${TREND_VISION_ONE_REGION}",
+        "-readonly=true",
+        "-toolsets", "workbench,search,eiqs,endpoint,response,threatintel,sandbox,cases"
+      ],
+      "env": {
+        "TREND_VISION_ONE_API_KEY": "${TREND_VISION_ONE_API_KEY}"
+      }
+    }
+  },
+  "_note": "Official Trend Micro server (https://github.com/trendmicro/vision-one-mcp-server), checked 2026-12. Read-only. Pin the image by version or digest. For response, add a separate gated entry with -readonly=false and the response API key (see README)."
+}

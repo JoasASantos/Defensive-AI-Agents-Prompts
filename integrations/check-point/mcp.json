@@ -1,0 +1,39 @@
+{
+  "mcpServers": {
+    "chkp-mgmt": {
+      "command": "npx",
+      "args": ["-y", "@chkp/quantum-management-mcp"],
+      "env": {
+        "MANAGEMENT_HOST": "${CHKP_MGMT_HOST}",
+        "API_KEY": "${CHKP_API_KEY}",
+        "TELEMETRY_DISABLED": "true"
+      }
+    },
+    "chkp-logs": {
+      "command": "npx",
+      "args": ["-y", "@chkp/management-logs-mcp"],
+      "env": {
+        "MANAGEMENT_HOST": "${CHKP_MGMT_HOST}",
+        "API_KEY": "${CHKP_API_KEY}",
+        "TELEMETRY_DISABLED": "true"
+      }
+    },
+    "chkp-tp": {
+      "command": "npx",
+      "args": ["-y", "@chkp/threat-prevention-mcp"],
+      "env": {
+        "MANAGEMENT_HOST": "${CHKP_MGMT_HOST}",
+        "API_KEY": "${CHKP_API_KEY}",
+        "TELEMETRY_DISABLED": "true"
+      }
+    },
+    "chkp-reputation": {
+      "command": "npx",
+      "args": ["-y", "@chkp/reputation-service-mcp"],
+      "env": {
+        "API_KEY": "${CHKP_REPUTATION_API_KEY}",
+        "TELEMETRY_DISABLED": "true"
+      }
+    }
+  }
+}

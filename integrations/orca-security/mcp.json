@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "orca": {
+      "type": "http",
+      "url": "https://api.orcasecurity.io/mcp",
+      "headers": { "Authorization": "Token ${ORCA_API_TOKEN}" }
+    },
+    "orca-response": {
+      "type": "http",
+      "url": "https://api.orcasecurity.io/mcp",
+      "headers": { "Authorization": "Token ${ORCA_RESPONSE_API_TOKEN}" },
+      "_note": "Optional second entry with a token allowed to change alert status. Gate every non-read tool by approval. Regional URLs: api.eu / api.au / api.in / api.sa .orcasecurity.io/mcp. Interactive OAuth alternative: https://mcp.orcasecurity.io (no headers)."
+    }
+  }
+}

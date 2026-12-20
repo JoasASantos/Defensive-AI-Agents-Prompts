@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "cortex": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "--env-file", "${CORTEX_MCP_ENV_FILE}", "cortex-mcp"],
+      "_note": "Official Cortex MCP Server for Cortex Cloud tenants (image built from the bundle downloaded in the tenant). Env var names inside the .env file: see the bundled README (TODO-verify). Prisma Cloud CSPM has no MCP server as of 2026-12: use scripts/prisma_cloud_api.py."
+    },
+    "prisma-docs": {
+      "command": "uvx",
+      "args": ["prisma-cloud-docs-mcp-server@latest"],
+      "_note": "Community (clarkemn), docs search only, no tenant data. Review and pin a version before use."
+    }
+  }
+}

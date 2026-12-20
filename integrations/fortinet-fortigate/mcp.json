@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "fortigate": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--directory", "${FORTIGATE_MCP_DIR}", "python", "-m", "src.fortigate_mcp.server"],
+      "env": {
+        "FORTIGATE_MCP_CONFIG": "${FORTIGATE_MCP_CONFIG}"
+      }
+    },
+    "fortianalyzer": {
+      "type": "stdio",
+      "command": "${FAZ_MCP_DIR}/.venv/bin/fortianalyzer-mcp",
+      "env": {
+        "FORTIANALYZER_HOST": "${FORTIANALYZER_HOST}",
+        "FORTIANALYZER_API_TOKEN": "${FORTIANALYZER_API_TOKEN}",
+        "FORTIANALYZER_VERIFY_SSL": "true",
+        "DEFAULT_ADOM": "${FAZ_ADOM}"
+      }
+    }
+  },
+  "_note": "Community servers (alpadalar/fortigate-mcp-server, rstierli/fortianalyzer-mcp), checked 2026-12. Clone, review and pin a commit. Keep FortiGate allow_writes=false. FORTIGATE_MCP_CONFIG points to a JSON file holding the API token (mode 0600, outside the repo)."
+}

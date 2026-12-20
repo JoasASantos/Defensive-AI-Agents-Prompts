@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "opencti": {
+      "type": "http",
+      "url": "${XTM_ONE_URL}/mcp/opencti",
+      "headers": {
+        "Authorization": "Bearer ${XTM_ONE_API_KEY}"
+      }
+    }
+  },
+  "_note": "Official OpenCTI MCP endpoint embedded in Filigran XTM One (https://filigran.io/docs/xtm-one/use/in-opencti/). It exposes WRITE and DELETE tools; tool names TODO-verify with tools/list. Community stdio alternative: github.com/Spathodea-Network/opencti-mcp (read-mostly). Checked 2026-12."
+}

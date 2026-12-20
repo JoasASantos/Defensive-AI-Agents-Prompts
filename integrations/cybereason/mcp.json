@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "secops-soar": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "${MCP_SECURITY_REPO}/server/secops-soar/secops_soar_mcp",
+        "run",
+        "server.py",
+        "--integrations",
+        "Cybereason"
+      ],
+      "env": {
+        "SOAR_URL": "${SOAR_URL}",
+        "SOAR_APP_KEY": "${SOAR_APP_KEY}"
+      }
+    }
+  },
+  "_note": "No Cybereason-published MCP server known as of 2026-12. The entry above is Google's official SecOps SOAR MCP server (https://github.com/google/mcp-security, server/secops-soar), which exposes the Cybereason marketplace integration as cybereason_* tools ONLY if you run Google SecOps SOAR with the Cybereason integration configured; every call runs inside a SOAR case. Without SOAR, delete this entry and use skills/vendors/cybereason/scripts/cybereason_api.py (env: CYBEREASON_URL, CYBEREASON_USER, CYBEREASON_PASSWORD). See README."
+}

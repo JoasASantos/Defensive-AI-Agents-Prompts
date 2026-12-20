@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Offline, self-contained dashboard. No network access: the CSP below blocks every external request. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Security Dashboard</title>
+<style>
+  :root {
+    --bg: #F8FAFC; --panel: #FFFFFF; --text: #0F172A; --muted: #475569; --grid: #E2E8F0; --border: #CBD5E1;
+    --accent: #0072B2;
+    --sev-critical: #7F1D1D; --sev-high: #DC2626; --sev-medium: #F59E0B; --sev-low: #2563EB; --sev-informational: #6B7280;
+    --st-good: #15803D; --st-warn: #B45309; --st-bad: #B91C1C; --st-neutral: #6B7280;
+    --cat1: #0072B2; --cat2: #E69F00; --cat3: #009E73; --cat4: #CC79A7; --cat5: #56B4E9; --cat6: #D55E00; --cat7: #F0E442; --cat8: #000000;
+  }
+  [data-theme="dark"] {
+    --bg: #0B1220; --panel: #111827; --text: #F1F5F9; --muted: #94A3B8; --grid: #1F2937; --border: #334155;
+    --accent: #56B4E9;
+    --sev-critical: #F43F5E; --sev-high: #F87171; --sev-medium: #FBBF24; --sev-low: #60A5FA; --sev-informational: #9CA3AF;
+    --st-good: #4ADE80; --st-warn: #FBBF24; --st-bad: #F87171; --st-neutral: #9CA3AF;
+    --cat1: #4FA3E0; --cat8: #E5E7EB;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between;
+           padding: 20px 24px 8px; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 2px; }
+  .sub, .meta, .question, .foot { color: var(--muted); }
+  .question { font-size: 12.5px; margin: 0 0 10px; }
+  .meta { font-size: 12.5px; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600;
+           border: 1px solid currentColor; margin-left: 8px; }
+  .badge.mock { color: var(--st-bad); }
+  button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border);
+           border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  button:focus-visible, input:focus-visible, th:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  main { padding: 8px 24px 24px; display: grid; gap: 16px; }
+  #tables { display: grid; gap: 16px; }
+  .kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  .kpi { border-left: 6px solid var(--st-neutral); }
+  .kpi .label { font-size: 13px; color: var(--muted); }
+  .kpi .value { font-size: 30px; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .kpi .unit { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .kpi .row { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--muted); }
+  .status { font-weight: 600; }
+  .status.good { color: var(--st-good); } .status.warn { color: var(--st-warn); }
+  .status.bad { color: var(--st-bad); } .status.neutral { color: var(--st-neutral); }
+  .kpi.good { border-left-color: var(--st-good); } .kpi.warn { border-left-color: var(--st-warn); }
+  .kpi.bad { border-left-color: var(--st-bad); } .kpi.neutral { border-left-color: var(--st-neutral); }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { fill: var(--muted); font-size: 11px; }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .axis { stroke: var(--border); stroke-width: 1; }
+  .target { stroke: var(--text); stroke-dasharray: 5 4; stroke-width: 1.5; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; margin-top: 6px; color: var(--muted); }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .tablewrap { overflow-x: auto; }
+  .tools { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  input[type=search] { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+                       border-radius: 6px; padding: 4px 8px; min-width: 220px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th { cursor: pointer; user-select: none; color: var(--muted); font-weight: 600; }
+  th[aria-sort="ascending"]::after { content: " \25B2"; } th[aria-sort="descending"]::after { content: " \25BC"; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sevpill { display: inline-block; padding: 0 8px; border-radius: 9px; color: #fff; font-size: 12px; font-weight: 600; }
+  [data-theme="dark"] .sevpill { color: #0B1220; }
+  .empty { color: var(--muted); font-style: italic; padding: 12px 0; }
+  .foot { padding: 0 24px 24px; font-size: 12px; }
+  .foot dt { font-weight: 600; color: var(--text); } .foot dd { margin: 0 0 6px; }
+  @media print { button, .tools { display: none; } body { background: #fff; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">Security Dashboard</h1>
+    <div class="sub" id="subtitle"></div>
+  </div>
+  <div class="meta">
+    <span id="asof"></span>
+    <button type="button" id="themeBtn" aria-pressed="false">Dark mode</button>
+  </div>
+</header>
+<main>
+  <section class="kpis" id="kpis" aria-label="Key indicators"></section>
+  <section class="grid2" id="charts" aria-label="Charts"></section>
+  <section id="tables" aria-label="Tables"></section>
+</main>
+<footer class="foot"><dl id="defs"></dl></footer>
+
+<!--
+  DATA BLOCK. Replace the JSON below (see references/data-contract.md). When embedding, escape
+  "<" as \u003c, ">" as \u003e and "&" as \u0026 so data can never close this script element.
+  The sample below is MOCK data and is labeled as such on screen.
+-->
+<script type="application/json" id="dashboard-data">
+{
+  "meta": {"title": "SOC Operations (sample)", "subtitle": "Template demo: replace with real exports",
+           "generated_at": "2026-12-20T09:00:00Z", "data_as_of": "2026-12-20T08:55:00Z",
+           "source": "MOCK", "mock": true, "min_sample": 20, "period": "Last 7 days vs previous 7 days"},
+  "kpis": [
+    {"id": "open_alerts", "label": "Open alerts", "question": "Is the queue growing?", "value": 42, "unit": "",
+     "previous": 35, "target": 30, "direction": "lower_is_better", "n": null, "thresholds": {"warn": 30, "bad": 60}},
+    {"id": "mtta_p90", "label": "MTTA P90", "question": "Are we acknowledging high/critical fast enough?", "value": 24,
+     "unit": "min", "previous": 31, "target": 30, "direction": "lower_is_better", "n": 118, "thresholds": {"warn": 30, "bad": 60}},
+    {"id": "sla_met", "label": "SLA met", "question": "Are we meeting triage SLAs?", "value": 91.5, "unit": "%",
+     "previous": 88.0, "target": 95, "direction": "higher_is_better", "n": 412, "thresholds": {"warn": 95, "bad": 85}},
+    {"id": "automation_rate", "label": "Automation rate", "question": "How much do playbooks close without a human?",
+     "value": 37.0, "unit": "%", "previous": 33.0, "target": 40, "direction": "higher_is_better", "n": 12,
+     "thresholds": {"warn": 40, "bad": 25}}
+  ],
+  "charts": [
+    {"id": "volume", "type": "line", "title": "Alerts per day by severity", "question": "Is alert volume changing?",
+     "unit": "alerts", "target": null,
+     "x": ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"],
+     "series": [
+       {"name": "critical", "color": "sev-critical", "values": [1, 0, 2, 1, 0, 3, 1]},
+       {"name": "high", "color": "sev-high", "values": [9, 12, 8, 14, 11, 10, 7]},
+       {"name": "medium", "color": "sev-medium", "values": [30, 28, 35, 41, 33, 29, 25]},
+       {"name": "low", "color": "sev-low", "values": [55, 61, 48, 70, 66, 52, 40]}]},
+    {"id": "mtta_trend", "type": "line", "title": "MTTA P90 (minutes)", "question": "Is acknowledgement speed improving?",
+     "unit": "min", "target": 30,
+     "x": ["W45", "W46", "W47", "W48", "W49", "W50", "W51"],
+     "series": [{"name": "MTTA P90", "color": "cat1", "values": [44, 39, 41, 35, null, 31, 24]}]},
+    {"id": "fp_by_rule", "type": "bar", "title": "False positives by rule (top 6)", "question": "Which rules waste analyst time?",
+     "unit": "closed as FP",
+     "bars": [
+       {"label": "Suspicious PowerShell <b>encoded</b>", "value": 61, "color": "sev-medium", "n": 70},
+       {"label": "Impossible travel", "value": 44, "color": "sev-medium", "n": 52},
+       {"label": "New service installed", "value": 23, "color": "sev-low", "n": 41},
+       {"label": "Rare parent-child", "value": 12, "color": "sev-low", "n": 15},
+       {"label": "Mass file rename", "value": 4, "color": "sev-high", "n": 9},
+       {"label": "Other", "value": 18, "color": "st-neutral", "n": 120}]}
+  ],
+  "tables": [
+    {"id": "oldest_open", "title": "Oldest open alerts", "question": "What is aging past SLA right now?",
+     "columns": [{"key": "id", "label": "Alert", "type": "string"},
+                 {"key": "severity", "label": "Severity", "type": "severity"},
+                 {"key": "rule", "label": "Rule", "type": "string"},
+                 {"key": "age_h", "label": "Age (h)", "type": "number"},
+                 {"key": "owner", "label": "Owner", "type": "string"}],
+     "rows": [
+       {"id": "ALR-1043", "severity": "high", "rule": "Impossible travel", "age_h": 30.5, "owner": "analyst-07"},
+       {"id": "ALR-1051", "severity": "critical", "rule": "LSASS access by unsigned binary", "age_h": 3.2, "owner": "analyst-02"},
+       {"id": "ALR-1060", "severity": "medium", "rule": "<img src=x onerror=alert(1)> (escaped demo)", "age_h": 12.0, "owner": "unassigned"},
+       {"id": "ALR-1062", "severity": "low", "rule": "New service installed", "age_h": 50.1, "owner": "analyst-05"}]}
+  ],
+  "definitions": [
+    {"term": "MTTA P90", "text": "90th percentile of first acknowledgement time minus alert creation time."},
+    {"term": "SLA met", "text": "Alerts triaged within the SLA for their severity divided by alerts triaged (n)."},
+    {"term": "n too small", "text": "Rates computed from fewer than min_sample items are shown in grey and not judged."}
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var ALLOWED_COLORS = /^(sev-(critical|high|medium|low|informational)|st-(good|warn|bad|neutral)|cat[1-8])$/;
+
+  // ---------- helpers (all DOM text goes through textContent: data is untrusted) ----------
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, String(attrs[k]));
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function sv(tag, attrs, text) {
+    var e = document.createElementNS(SVGNS, tag);
+    if (attrs) for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, String(attrs[k]));
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function colorVar(token, fallback) {
+    var t = (typeof token === "string" && ALLOWED_COLORS.test(token)) ? token : (fallback || "st-neutral");
+    return "var(--" + t + ")";
+  }
+  function isNum(v) { return typeof v === "number" && isFinite(v); }
+  function fmt(v, digits) {
+    if (!isNum(v)) return "–";
+    var d = digits !== undefined ? digits : (Math.abs(v) >= 100 || Number.isInteger(v) ? 0 : 1);
+    return v.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+  }
+  function niceMax(v) {
+    if (!isNum(v) || v <= 0) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+  }
+  function truncate(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; }
+
+  var data;
+  try {
+    data = JSON.parse(document.getElementById("dashboard-data").textContent);
+  } catch (err) {
+    document.getElementById("kpis").appendChild(el("p", { "class": "empty" }, "Could not parse embedded data: " + err.message));
+    return;
+  }
+  var meta = data.meta || {};
+  var minSample = isNum(meta.min_sample) ? meta.min_sample : 20;
+
+  // ---------- header ----------
+  var title = meta.title || "Security Dashboard";
+  document.title = (meta.mock ? "[MOCK] " : "") + title;
+  var h1 = document.getElementById("title");
+  h1.textContent = title;
+  if (meta.mock) h1.appendChild(el("span", { "class": "badge mock", title: "Sample data, not real" }, "MOCK DATA"));
+  document.getElementById("subtitle").textContent = [meta.subtitle, meta.period].filter(Boolean).join(" \u00B7 ");
+  document.getElementById("asof").textContent =
+    "Data as of " + (meta.data_as_of || "unknown") + " (UTC)" + (meta.source ? " \u00B7 Source: " + meta.source : "") + "  ";
+
+  // ---------- theme ----------
+  var root = document.documentElement, btn = document.getElementById("themeBtn");
+  function setTheme(t) {
+    root.setAttribute("data-theme", t);
+    btn.textContent = t === "dark" ? "Light mode" : "Dark mode";
+    btn.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+    try { localStorage.setItem("dash-theme", t); } catch (e) { /* file:// may block storage */ }
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("dash-theme"); } catch (e) { saved = null; }
+  setTheme(saved === "dark" || saved === "light" ? saved :
+    (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  btn.addEventListener("click", function () { setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"); });
+
+  // ---------- KPI tiles ----------
+  function kpiStatus(k) {
+    var isRate = k.unit === "%";
+    if (!isNum(k.value)) return { cls: "neutral", text: "no data" };
+    if (isRate && isNum(k.n) && k.n < minSample) return { cls: "neutral", text: "n too small" };
+    if (isRate && !isNum(k.n)) return { cls: "neutral", text: "n unknown" };
+    var t = k.thresholds || {}, lower = k.direction !== "higher_is_better";
+    if (!isNum(t.warn) && !isNum(t.bad)) return { cls: "neutral", text: "no target" };
+    if (lower) {
+      if (isNum(t.bad) && k.value >= t.bad) return { cls: "bad", text: "\u2716 off target" };
+      if (isNum(t.warn) && k.value >= t.warn) return { cls: "warn", text: "\u25B2 at risk" };
+    } else {
+      if (isNum(t.bad) && k.value <= t.bad) return { cls: "bad", text: "\u2716 off target" };
+      if (isNum(t.warn) && k.value < t.warn) return { cls: "warn", text: "\u25BC at risk" };
+    }
+    return { cls: "good", text: "\u2714 on target" };
+  }
+  var kpiBox = document.getElementById("kpis");
+  (data.kpis || []).forEach(function (k) {
+    var st = kpiStatus(k);
+    var card = el("article", { "class": "card kpi " + st.cls, "aria-label": String(k.label || k.id) });
+    card.appendChild(el("div", { "class": "label", title: String(k.question || "") }, k.label || k.id));
+    var v = el("div", { "class": "value" }, fmt(k.value));
+    if (k.unit) v.appendChild(el("span", { "class": "unit" }, k.unit));
+    card.appendChild(v);
+    var row = el("div", { "class": "row" });
+    row.appendChild(el("span", { "class": "status " + st.cls }, st.text));
+    if (isNum(k.previous) && isNum(k.value)) {
+      var diff = k.value - k.previous;
+      // percentages change in percentage points (pp), counts and durations in relative %
+      var pct = (k.unit !== "%" && k.previous !== 0) ? (100 * diff / Math.abs(k.previous)) : null;
+      var better = k.direction === "higher_is_better" ? diff > 0 : diff < 0;
+      var arrow = diff === 0 ? "\u2192" : diff > 0 ? "\u2191" : "\u2193";
+      row.appendChild(el("span", { title: "vs previous period: " + fmt(k.previous) },
+        arrow + " " + (pct === null ? (diff > 0 ? "+" : "") + fmt(diff, 1) + (k.unit === "%" ? " pp" : "") : fmt(pct, 1) + "%") + (diff === 0 ? "" : better ? " (better)" : " (worse)")));
+    }
+    if (isNum(k.target)) row.appendChild(el("span", null, "target " + (k.direction === "higher_is_better" ? "\u2265 " : "\u2264 ") + fmt(k.target) + (k.unit === "%" ? "%" : k.unit ? " " + k.unit : "")));
+    if (isNum(k.n)) row.appendChild(el("span", null, "n=" + fmt(k.n, 0)));
+    card.appendChild(row);
+    if (k.question) card.appendChild(el("div", { "class": "question", style: "margin:6px 0 0" }, k.question));
+    kpiBox.appendChild(card);
+  });
+
+  // ---------- charts ----------
+  function chartCard(c) {
+    var card = el("article", { "class": "card" });
+    card.appendChild(el("h2", null, c.title || c.id));
+    if (c.question) card.appendChild(el("p", { "class": "question" }, c.question));
+    return card;
+  }
+  function legend(items) {
+    var lg = el("div", { "class": "legend" });
+    items.forEach(function (it) {
+      var s = el("span");
+      var sw = el("span", { "class": "sw" });
+      sw.style.background = it.color;
+      s.appendChild(sw);
+      s.appendChild(document.createTextNode(it.name));
+      lg.appendChild(s);
+    });
+    return lg;
+  }
+  function lineChart(c) {
+    var card = chartCard(c), W = 640, H = 260, m = { l: 48, r: 16, t: 10, b: 34 };
+    var x = Array.isArray(c.x) ? c.x : [], series = Array.isArray(c.series) ? c.series.slice(0, 8) : [];
+    var all = [];
+    series.forEach(function (s) { (s.values || []).forEach(function (v) { if (isNum(v)) all.push(v); }); });
+    if (isNum(c.target)) all.push(c.target);
+    if (!x.length || !all.length) { card.appendChild(el("p", { "class": "empty" }, "No data in range (check the data source before reading this as zero).")); return card; }
+    var ymax = niceMax(Math.max.apply(null, all)), iw = W - m.l - m.r, ih = H - m.t - m.b;
+    function px(i) { return m.l + (x.length === 1 ? iw / 2 : i * iw / (x.length - 1)); }
+    function py(v) { return m.t + ih - (v / ymax) * ih; }
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": (c.title || c.id) + ": line chart with " + series.length + " series over " + x.length + " points" });
+    for (var g = 0; g <= 4; g++) {
+      var gv = ymax * g / 4, gy = py(gv);
+      svg.appendChild(sv("line", { "class": "gridline", x1: m.l, x2: W - m.r, y1: gy, y2: gy }));
+      svg.appendChild(sv("text", { x: m.l - 6, y: gy + 4, "text-anchor": "end" }, fmt(gv)));
+    }
+    svg.appendChild(sv("line", { "class": "axis", x1: m.l, x2: W - m.r, y1: py(0), y2: py(0) }));
+    var step = Math.max(1, Math.ceil(x.length / 8));
+    x.forEach(function (lbl, i) {
+      if (i % step === 0 || i === x.length - 1)
+        svg.appendChild(sv("text", { x: px(i), y: H - m.b + 16, "text-anchor": "middle" }, truncate(lbl, 12)));
+    });
+    if (isNum(c.target)) {
+      svg.appendChild(sv("line", { "class": "target", x1: m.l, x2: W - m.r, y1: py(c.target), y2: py(c.target) }));
+      svg.appendChild(sv("text", { x: W - m.r, y: py(c.target) - 4, "text-anchor": "end" }, "target " + fmt(c.target)));
+    }
+    var items = [];
+    series.forEach(function (s, si) {
+      var color = colorVar(s.color, "cat" + ((si % 8) + 1)), d = "", pen = false;
+      (s.values || []).forEach(function (v, i) {
+        if (!isNum(v)) { pen = false; return; }            // gaps are shown, never interpolated
+        d += (pen ? "L" : "M") + px(i).toFixed(1) + " " + py(v).toFixed(1) + " ";
+        pen = true;
+      });
+      if (d) svg.appendChild(sv("path", { d: d, fill: "none", stroke: color, "stroke-width": 2.25, "stroke-linejoin": "round" }));
+      (s.values || []).forEach(function (v, i) {
+        if (!isNum(v)) return;
+        var dot = sv("circle", { cx: px(i), cy: py(v), r: 3.2, fill: color });
+        dot.appendChild(sv("title", null, String(s.name) + " \u00B7 " + String(x[i]) + ": " + fmt(v) + " " + (c.unit || "")));
+        svg.appendChild(dot);
+      });
+      items.push({ name: String(s.name), color: color });
+    });
+    card.appendChild(svg);
+    card.appendChild(legend(items));
+    return card;
+  }
+  function barChart(c) {
+    var card = chartCard(c), bars = Array.isArray(c.bars) ? c.bars.slice(0, 12) : [];
+    if (!bars.length) { card.appendChild(el("p", { "class": "empty" }, "No data in range.")); return card; }
+    var rowH = 26, W = 640, labelW = 210, valueW = 90, H = bars.length * rowH + 8, iw = W - labelW - valueW;
+    var vmax = niceMax(Math.max.apply(null, bars.map(function (b) { return isNum(b.value) ? b.value : 0; })));
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": (c.title || c.id) + ": bar chart, " + bars.length + " bars" });
+    bars.forEach(function (b, i) {
+      var y = i * rowH + 4, v = isNum(b.value) ? b.value : 0, w = Math.max(0, (v / vmax) * iw);
+      svg.appendChild(sv("text", { x: labelW - 8, y: y + 15, "text-anchor": "end" }, truncate(b.label, 30)));
+      var r = sv("rect", { x: labelW, y: y + 3, width: w.toFixed(1), height: rowH - 9, rx: 2, fill: colorVar(b.color, "cat1") });
+      r.appendChild(sv("title", null, String(b.label) + ": " + fmt(b.value) + " " + (c.unit || "") + (isNum(b.n) ? " (n=" + fmt(b.n, 0) + ")" : "")));
+      svg.appendChild(r);
+      svg.appendChild(sv("text", { x: labelW + w + 6, y: y + 15 }, fmt(b.value) + (isNum(b.n) ? "  n=" + fmt(b.n, 0) : "")));
+    });
+    svg.appendChild(sv("line", { "class": "axis", x1: labelW, x2: labelW, y1: 0, y2: H }));   // axis at zero
+    card.appendChild(svg);
+    if (c.unit) card.appendChild(el("div", { "class": "legend" }, "Unit: " + c.unit + " \u00B7 sorted as provided (sort descending upstream)"));
+    return card;
+  }
+  var chartBox = document.getElementById("charts");
+  (data.charts || []).forEach(function (c) {
+    if (c.type === "line") chartBox.appendChild(lineChart(c));
+    else if (c.type === "bar") chartBox.appendChild(barChart(c));
+    else { var u = chartCard(c); u.appendChild(el("p", { "class": "empty" }, "Unsupported chart type: " + String(c.type))); chartBox.appendChild(u); }
+  });
+
+  // ---------- sortable, filterable tables ----------
+  var SEV_RANK = { critical: 5, high: 4, medium: 3, low: 2, informational: 1 };
+  function cellValue(col, v) {
+    if (col.type === "number") return isNum(v) ? v : -Infinity;
+    if (col.type === "severity") return SEV_RANK[String(v).toLowerCase()] || 0;
+    return String(v === undefined || v === null ? "" : v).toLowerCase();
+  }
+  function renderTable(t) {
+    var card = el("article", { "class": "card" });
+    card.appendChild(el("h2", null, t.title || t.id));
+    if (t.question) card.appendChild(el("p", { "class": "question" }, t.question));
+    var cols = Array.isArray(t.columns) ? t.columns : [], rows = Array.isArray(t.rows) ? t.rows.slice() : [];
+    var tools = el("div", { "class": "tools" });
+    var search = el("input", { type: "search", placeholder: "Filter rows\u2026", "aria-label": "Filter " + (t.title || t.id) });
+    var count = el("span", { "class": "meta" });
+    tools.appendChild(search); tools.appendChild(count); card.appendChild(tools);
+    var wrap = el("div", { "class": "tablewrap" }), table = el("table"), thead = el("thead"), tbody = el("tbody");
+    var hr = el("tr"), sortKey = null, sortDir = 1;
+    cols.forEach(function (col) {
+      var th = el("th", { scope: "col", tabindex: "0", "aria-sort": "none" }, col.label || col.key);
+      function act() {
+        sortDir = (sortKey === col.key) ? -sortDir : (col.type === "number" || col.type === "severity" ? -1 : 1);
+        sortKey = col.key;
+        Array.prototype.forEach.call(hr.children, function (h) { h.setAttribute("aria-sort", "none"); });
+        th.setAttribute("aria-sort", sortDir === 1 ? "ascending" : "descending");
+        draw();
+      }
+      th.addEventListener("click", act);
+      th.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr); table.appendChild(thead); table.appendChild(tbody); wrap.appendChild(table); card.appendChild(wrap);
+    function draw() {
+      var q = search.value.trim().toLowerCase();
+      var view = rows.filter(function (r) {
+        if (!q) return true;
+        return cols.some(function (col) { return String(r[col.key] === undefined ? "" : r[col.key]).toLowerCase().indexOf(q) !== -1; });
+      });
+      if (sortKey) {
+        var col = cols.filter(function (c) { return c.key === sortKey; })[0];
+        view.sort(function (a, b) {
+          var x = cellValue(col, a[sortKey]), y = cellValue(col, b[sortKey]);
+          return x < y ? -sortDir : x > y ? sortDir : 0;
+        });
+      }
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      view.slice(0, 1000).forEach(function (r) {
+        var tr = el("tr");
+        cols.forEach(function (col) {
+          var v = r[col.key], td;
+          if (col.type === "number") td = el("td", { "class": "num" }, fmt(v));
+          else if (col.type === "severity") {
+            td = el("td");
+            var sev = String(v || "").toLowerCase();
+            var pill = el("span", { "class": "sevpill" }, sev || "unknown");
+            pill.style.background = colorVar(SEV_RANK[sev] ? "sev-" + sev : "st-neutral");
+            td.appendChild(pill);
+          } else td = el("td", null, v === undefined || v === null ? "" : v);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      count.textContent = view.length + " of " + rows.length + " rows" + (view.length > 1000 ? " (first 1000 shown)" : "");
+    }
+    search.addEventListener("input", draw);
+    draw();
+    return card;
+  }
+  var tableBox = document.getElementById("tables");
+  (data.tables || []).forEach(function (t) { tableBox.appendChild(renderTable(t)); });
+
+  // ---------- definitions ----------
+  var defs = document.getElementById("defs");
+  (data.definitions || []).forEach(function (d) {
+    defs.appendChild(el("dt", null, d.term));
+    defs.appendChild(el("dd", null, d.text));
+  });
+  defs.appendChild(el("dt", null, "Generated"));
+  defs.appendChild(el("dd", null, (meta.generated_at || "unknown") + " UTC. Offline file: no data leaves this page."));
+})();
+</script>
+</body>
+</html>

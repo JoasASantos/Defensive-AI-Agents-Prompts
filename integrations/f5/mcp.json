@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "f5": {
+      "type": "http",
+      "url": "${F5_MCP_URL}"
+    }
+  },
+  "_note": "Community server https://github.com/f5-rahm/f5-mcp (read-only obj_list). BIG-IP credentials live in its own .env (F5_HOST, F5_USER, F5_PASS) on the host running it; use a read-only BIG-IP account. Review and pin before use."
+}

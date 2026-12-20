@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "rapid7-bulk-export": {
+      "command": "rapid7-mcp-server",
+      "args": [],
+      "env": {
+        "RAPID7_API_KEY": "${RAPID7_API_KEY}",
+        "RAPID7_REGION": "${RAPID7_REGION}"
+      }
+    }
+  },
+  "_note": "Official open-source Rapid7 Bulk Export MCP server (github.com/rapid7/rapid7-bulk-export-mcp), install with pip from the repo and use version >= 0.6.2. Exports InsightVM data to local Parquet/DuckDB for SQL analysis. Checked 2026-12."
+}

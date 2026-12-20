@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "censys-platform": {
+      "type": "http",
+      "url": "https://mcp.platform.censys.io/platform/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${CENSYS_PAT}",
+        "X-Organization-ID": "${CENSYS_ORG_ID}"
+      }
+    },
+    "shodan": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@burtthecoder/mcp-shodan"],
+      "env": {
+        "SHODAN_API_KEY": "${SHODAN_API_KEY}"
+      }
+    }
+  },
+  "_note": "Censys Platform MCP is official (OAuth recommended: drop the headers block to use it). Shodan server is community (BurtTheCoder/mcp-shodan): review and pin a version. Checked 2026-12."
+}

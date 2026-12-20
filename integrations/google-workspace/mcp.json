@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "gws-admin": {
+      "command": "gwsadm-mcp",
+      "args": [],
+      "env": {
+        "GWSADM_CONFIG": "${GWSADM_CONFIG}"
+      }
+    }
+  },
+  "_note": "Community server (shigechika/gwsadm-mcp). Pin the version, review the code, keep GWSADM_ENABLE_SIGN_OUT unset unless sign_out_user is gated. Alert Center is not covered: use the API script."
+}

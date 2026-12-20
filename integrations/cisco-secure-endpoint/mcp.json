@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "cisco-xdr": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm",
+               "-e", "XDR_CLIENT_ID", "-e", "XDR_CLIENT_PASSWORD", "-e", "XDR_REGION",
+               "cisco-xdr-mcp"],
+      "env": {
+        "XDR_CLIENT_ID": "${XDR_CLIENT_ID}",
+        "XDR_CLIENT_PASSWORD": "${XDR_CLIENT_PASSWORD}",
+        "XDR_REGION": "${XDR_REGION}"
+      }
+    }
+  },
+  "_note": "Community server CiscoDevNet/xdr-mcp-community (Cisco XDR, not Secure Endpoint directly). Build the image yourself from a pinned commit: docker build -t cisco-xdr-mcp . (inside xdr-mcp/). XDR_REGION = us | eu | apjc. No MCP server for the Secure Endpoint API itself is known as of 2026-12; use skills/vendors/cisco-secure-endpoint/scripts/cisco_secure_endpoint_api.py."
+}

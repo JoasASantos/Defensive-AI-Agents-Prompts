@@ -1,0 +1,44 @@
+# capabilities.yaml: map the abstract capabilities to the tools your agent actually has.
+# Put this file in your project root (or reference it from AGENTS.md / CLAUDE.md).
+# Anything not listed is resolved by the agent from tool names, or falls back to "manual":
+# the skill writes the query and asks the analyst to run it and paste the result.
+#
+# Full list of capabilities and action tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: kql          # spl | kql | esql | eql | lucene | yaral | cql | s1ql | aql | sql
+  timezone_of_sources: UTC
+  autonomy: assisted         # shadow | assisted | supervised
+
+# --- SIEM ---
+siem.search:      { tool: mcp__sentinel__run_query, dialect: kql }
+siem.get_alert:   mcp__sentinel__get_incident
+siem.update_alert: mcp__sentinel__update_incident
+
+# --- EDR / XDR ---
+edr.get_alert:        mcp__edr__get_detection
+edr.process_tree:     mcp__edr__process_tree
+edr.search_telemetry: mcp__edr__event_search
+edr.host_info:        mcp__edr__get_device
+edr.isolate_host:     mcp__edr__contain_device     # tier C, always gated by approval
+
+# --- Identity ---
+idp.get_user:        mcp__okta__get_user
+idp.signin_logs:     mcp__okta__system_log
+idp.revoke_sessions: mcp__okta__clear_sessions     # tier C
+
+# --- Email ---
+email.get_message: manual        # analyst pastes the .eml / headers
+
+# --- Intel ---
+ti.lookup: [mcp__virustotal__lookup, mcp__misp__search]
+
+# --- Case management ---
+case.create:  mcp__jira__create_issue
+case.comment: mcp__jira__add_comment
+
+# Tier C actions allowed WITHOUT asking. Keep this list short and specific; leave it empty to require approval always.
+preapproved_actions: []
+#  - capability: edr.isolate_host
+#    when: "verdict == true_positive and severity in [high, critical] and asset.criticality != crown_jewel and asset.type == workstation"
+#    notify: "#soc-incidents"

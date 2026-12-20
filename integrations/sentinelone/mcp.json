@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "purple": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/Sentinel-One/purple-mcp.git@${PURPLE_MCP_COMMIT}", "purple-mcp", "--mode", "stdio"],
+      "env": {
+        "PURPLEMCP_CONSOLE_TOKEN": "${S1_API_TOKEN}",
+        "PURPLEMCP_CONSOLE_BASE_URL": "${S1_CONSOLE_URL}"
+      }
+    }
+  },
+  "_note": "purple-mcp is read-only. Pin PURPLE_MCP_COMMIT to a reviewed commit. Use an Account- or Site-scoped Viewer service-user token. Add PURPLEMCP_VT_API_KEY only if sending IOCs to VirusTotal is allowed."
+}

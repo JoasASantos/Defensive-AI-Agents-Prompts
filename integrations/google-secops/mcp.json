@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "secops": {
+      "command": "uvx",
+      "args": ["--from", "google-secops-mcp", "secops_mcp"],
+      "env": {
+        "CHRONICLE_PROJECT_ID": "${CHRONICLE_PROJECT_ID}",
+        "CHRONICLE_CUSTOMER_ID": "${CHRONICLE_CUSTOMER_ID}",
+        "CHRONICLE_REGION": "${CHRONICLE_REGION}",
+        "SECOPS_SA_PATH": "${SECOPS_SA_PATH}"
+      }
+    },
+    "secops-soar": {
+      "command": "uvx",
+      "args": ["secops_soar_mcp"],
+      "env": {
+        "SOAR_URL": "${SOAR_URL}",
+        "SOAR_APP_KEY": "${SOAR_APP_KEY}"
+      }
+    },
+    "gti": {
+      "command": "uvx",
+      "args": ["gti_mcp"],
+      "env": {
+        "VT_APIKEY": "${VT_APIKEY}"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "sophos": {
+      "command": "npx",
+      "args": ["-y", "sophos-central-mcp-server@<pinned-version>"],
+      "env": {
+        "SOPHOS_CLIENT_ID": "${SOPHOS_CLIENT_ID}",
+        "SOPHOS_CLIENT_SECRET": "${SOPHOS_CLIENT_SECRET}",
+        "TRANSPORT": "stdio",
+        "SOPHOS_READ_ONLY": "true"
+      }
+    }
+  },
+  "_note": "Community server (github.com/Aaronjacobs000/sophos-mcp), checked 2026-12. Review the code and pin a version. SOPHOS_READ_ONLY=true for the read credential; run a separate instance with response credentials only when needed."
+}

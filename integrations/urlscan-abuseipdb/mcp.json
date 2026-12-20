@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "abuseipdb": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mcp-server-abuseipdb"],
+      "env": {
+        "ABUSEIPDB_API_KEY": "${ABUSEIPDB_API_KEY}",
+        "ABUSEIPDB_ALLOW_PRIVATE": "false",
+        "ABUSEIPDB_ENABLE_WRITE_TOOLS": "false"
+      }
+    },
+    "threatintel": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "mcp-threatintel-server"],
+      "env": {
+        "ABUSECH_AUTH_KEY": "${ABUSECH_AUTH_KEY}",
+        "ABUSEIPDB_API_KEY": "${ABUSEIPDB_API_KEY}"
+      }
+    }
+  },
+  "_note": "AbuseIPDB server is official (beta). mcp-threatintel is community: review and pin a version. No vetted urlscan.io MCP server; use scripts/urlscan_abuseipdb_api.py. Checked 2026-12."
+}

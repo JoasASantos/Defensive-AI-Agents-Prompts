@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "gravityzone": {
+      "command": "node",
+      "args": ["${BITDEFENDER_MCP_PATH}/dist/index.js"],
+      "env": {
+        "BITDEFENDER_API_KEY": "${GZ_READ_API_KEY}",
+        "BITDEFENDER_ACCESS_URL": "${GZ_ACCESS_URL}",
+        "MCP_TRANSPORT": "stdio"
+      },
+      "_note": "Community server WYRE-AI/bitdefender-mcp (read-only). Build from a reviewed commit; BITDEFENDER_MCP_PATH is your local clone."
+    }
+  }
+}

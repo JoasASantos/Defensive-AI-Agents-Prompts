@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "panos": {
+      "command": "npx",
+      "args": ["-y", "github:apius-tech/Palo-MCP#<commit-sha>"],
+      "env": {
+        "PANOS_HOST": "${PANOS_HOST}",
+        "PANOS_API_KEY": "${PANOS_API_KEY}"
+      }
+    }
+  },
+  "_note": "Community server (Apius Technologies SA), checked 2026-12. Pin a reviewed commit and use a read-only admin API key. See README.md for tools to deny (commit, set_config, run_op_command, ...)."
+}

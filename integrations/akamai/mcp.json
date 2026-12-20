@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "akamai": {
+      "type": "http",
+      "url": "${AKAMAI_MCP_URL}",
+      "headers": {
+        "Authorization": "Bearer ${AKAMAI_MCP_TOKEN}"
+      }
+    },
+    "akamai-readonly": {
+      "command": "uvx",
+      "args": ["readonly-mcp-akamai"],
+      "env": {
+        "AKAMAI_HOST": "${AKAMAI_HOST}",
+        "AKAMAI_CLIENT_TOKEN": "${AKAMAI_CLIENT_TOKEN}",
+        "AKAMAI_CLIENT_SECRET": "${AKAMAI_CLIENT_SECRET}",
+        "AKAMAI_ACCESS_TOKEN": "${AKAMAI_ACCESS_TOKEN}"
+      }
+    }
+  }
+}

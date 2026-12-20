@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "datadog-mcp": {
+      "type": "http",
+      "url": "https://mcp.${DD_SITE_HOST:-datadoghq.com}/v1/mcp?toolsets=core,security",
+      "headers": {
+        "Authorization": "Bearer ${DD_ACCESS_TOKEN}"
+      }
+    }
+  },
+  "_note": "Official Datadog remote MCP server. Omit the headers block to use OAuth. DD_SITE_HOST examples: datadoghq.com, us3.datadoghq.com, datadoghq.eu. Checked 2026-12."
+}

@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "falcon": {
+      "command": "uvx",
+      "args": ["falcon-mcp", "--read-only", "--modules", "detections,hosts,ngsiem,intel,spotlight,idp,discover,cloud,correlationrules,cases"],
+      "env": {
+        "FALCON_CLIENT_ID": "${FALCON_CLIENT_ID}",
+        "FALCON_CLIENT_SECRET": "${FALCON_CLIENT_SECRET}",
+        "FALCON_BASE_URL": "${FALCON_BASE_URL}"
+      }
+    },
+    "falcon-response": {
+      "command": "uvx",
+      "args": ["falcon-mcp", "--tools", "falcon_add_ioc,falcon_remove_iocs,falcon_search_iocs,falcon_update_detections,falcon_create_case,falcon_update_case,falcon_init_rtr_session,falcon_run_rtr_read_only_command_and_wait,falcon_check_rtr_command_status,falcon_delete_rtr_session"],
+      "env": {
+        "FALCON_CLIENT_ID": "${FALCON_RESPONSE_CLIENT_ID}",
+        "FALCON_CLIENT_SECRET": "${FALCON_RESPONSE_CLIENT_SECRET}",
+        "FALCON_BASE_URL": "${FALCON_BASE_URL}"
+      }
+    }
+  }
+}

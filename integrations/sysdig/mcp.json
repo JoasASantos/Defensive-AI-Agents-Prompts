@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "sysdig-secure": {
+      "command": "npx",
+      "args": ["-y", "@sysdig/secure-mcp-server@0.0.9"],
+      "env": {
+        "SYSDIG_SECURE_API_TOKEN": "${SYSDIG_SECURE_API_TOKEN}",
+        "SYSDIG_SECURE_URL": "${SYSDIG_SECURE_URL}"
+      }
+    },
+    "sysdig-secure-hosted": {
+      "type": "http",
+      "url": "${SYSDIG_SECURE_URL}/mcp/secure",
+      "headers": {
+        "Authorization": "Bearer ${SYSDIG_SECURE_API_TOKEN}"
+      }
+    }
+  }
+}

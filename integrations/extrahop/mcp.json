@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "extrahop": {
+      "type": "stdio",
+      "command": "/abs/path/exmcp",
+      "args": ["${EXTRAHOP_HOST}"],
+      "env": {
+        "EXTRAHOP_CLIENT_ID": "${EXTRAHOP_CLIENT_ID}",
+        "EXTRAHOP_CLIENT_SECRET": "${EXTRAHOP_CLIENT_SECRET}"
+      }
+    },
+    "extrahop-response": {
+      "type": "stdio",
+      "command": "/abs/path/exmcp",
+      "args": ["${EXTRAHOP_HOST}"],
+      "env": {
+        "EXTRAHOP_CLIENT_ID": "${EXTRAHOP_RESPONSE_CLIENT_ID}",
+        "EXTRAHOP_CLIENT_SECRET": "${EXTRAHOP_RESPONSE_CLIENT_SECRET}"
+      }
+    }
+  },
+  "_note": "RevealX Enterprise: replace the two credential variables with EXTRAHOP_API_KEY (read key / response key). Add EXTRAHOP_PCAP_DOWNLOAD_DIRECTORY to the read entry only if PCAP download is needed."
+}

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "tenable-cloud-security": {
+      "type": "http",
+      "url": "https://app.tenable.com/api/mcp",
+      "headers": { "Authorization": "Bearer ${TENABLE_CS_SERVICE_ACCOUNT_SECRET}" }
+    }
+  },
+  "_note": "Official hosted Tenable Cloud Exposure MCP server (Hexa AI). Remove the headers block to use OAuth sign-in instead. Tool names: TODO-verify with tools/list. Checked 2026-12."
+}

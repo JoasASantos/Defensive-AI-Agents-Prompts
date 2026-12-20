@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "forcepoint": {
+      "command": "npm",
+      "args": ["--prefix", "${FORCEPOINT_MCP_DIR}", "run", "start:stdio"],
+      "env": {
+        "MCP_ADMIN_AUTH_KEY": "${FP_MCP_ADMIN_AUTH_KEY}"
+      }
+    }
+  },
+  "_note": "Community server https://github.com/LesterAJohn/forcepointDLP-mcp (checked 2026-12). Clone, review and pin a commit into FORCEPOINT_MCP_DIR; it reads Forcepoint credentials from Vault and config from Postgres. Recommended read path is the API script skills/vendors/forcepoint/scripts/forcepoint_api.py. Deny write tools (see README)."
+}

@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "eset": {
+      "command": "npx",
+      "args": ["-y", "eset-protect-mcp@1.7.0"],
+      "env": {
+        "ESET_MODE": "cloud",
+        "ESET_REGION": "${ESET_REGION}",
+        "ESET_USERNAME": "${ESET_API_USER}",
+        "ESET_PASSWORD": "${ESET_API_PASSWORD}",
+        "ESET_EXECUTION_MODE": "read-only",
+        "ESET_REQUIRE_APPROVAL": "true"
+      }
+    },
+    "eset-alt-maciekaz": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i",
+               "-e", "ESET_MODE=RO",
+               "-e", "ESET_REGION",
+               "-e", "ESET_USER",
+               "-e", "ESET_PASSWORD",
+               "ghcr.io/maciekaz/eset-mcp:2.0.0"],
+      "env": {
+        "ESET_REGION": "${ESET_REGION}",
+        "ESET_USER": "${ESET_API_USER}",
+        "ESET_PASSWORD": "${ESET_API_PASSWORD}"
+      },
+      "_note": "Alternative community server. Enable only one of the two."
+    }
+  }
+}

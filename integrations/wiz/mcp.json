@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "wiz": {
+      "type": "http",
+      "url": "https://mcp.app.wiz.io"
+    }
+  },
+  "_note": "Official remote Wiz MCP server (OAuth sign-in via /mcp). Enable it first under Wiz Settings > Tenant > AI Features. Tool names: TODO-verify with tools/list. Checked 2026-12."
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "abnormal": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "-e", "ABNORMAL_API_TOKEN", "-e", "ABNORMAL_BASE_URL", "ghcr.io/gregdog/mcp-server-abnormal", "serve"],
+      "env": {
+        "ABNORMAL_API_TOKEN": "${ABNORMAL_API_TOKEN}",
+        "ABNORMAL_BASE_URL": "https://api.abnormalplatform.com/v1"
+      }
+    }
+  }
+}

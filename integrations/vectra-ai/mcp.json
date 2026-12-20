@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "vectra": {
+      "command": "uvx",
+      "args": ["vectra-ai-mcp-server"],
+      "env": {
+        "VECTRA_BASE_URL": "${VECTRA_BASE_URL}",
+        "VECTRA_CLIENT_ID": "${VECTRA_CLIENT_ID}",
+        "VECTRA_CLIENT_SECRET": "${VECTRA_CLIENT_SECRET}"
+      }
+    }
+  }
+}

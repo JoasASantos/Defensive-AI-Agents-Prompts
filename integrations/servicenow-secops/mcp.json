@@ -1,0 +1,19 @@
+{
+  "_note": "servicenow = native MCP Server Console (official, OAuth; replace <instance> and <server-name>). servicenow-tables = community mcp-server-servicenow (jschuller), pin a version and use a read-only integration user. Checked 2026-12.",
+  "mcpServers": {
+    "servicenow": {
+      "type": "http",
+      "url": "https://${SN_INSTANCE}.service-now.com/sncapps/mcp-server/mcp/${SN_MCP_SERVER_NAME}"
+    },
+    "servicenow-tables": {
+      "command": "uvx",
+      "args": ["mcp-server-servicenow"],
+      "env": {
+        "SERVICENOW_INSTANCE_URL": "${SN_INSTANCE_URL}",
+        "SERVICENOW_USERNAME": "${SN_USERNAME}",
+        "SERVICENOW_PASSWORD": "${SN_PASSWORD}",
+        "SERVICENOW_SKILLS": "off"
+      }
+    }
+  }
+}

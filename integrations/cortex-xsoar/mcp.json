@@ -1,0 +1,13 @@
+{
+  "_note": "Community server (github.com/amshamah419/Cortex-MCP), build the image yourself from a pinned commit. No official XSOAR MCP server confirmed as of 2026-12. Use a read-only API key.",
+  "mcpServers": {
+    "cortex-xsoar": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "XSOAR_API_URL", "-e", "XSOAR_API_KEY", "cortexsynapse"],
+      "env": {
+        "XSOAR_API_URL": "${XSOAR_API_URL}",
+        "XSOAR_API_KEY": "${XSOAR_API_KEY}"
+      }
+    }
+  }
+}

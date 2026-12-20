@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "wazuh": {
+      "command": "mcp-server-wazuh",
+      "args": [],
+      "env": {
+        "WAZUH_API_HOST": "${WAZUH_API_HOST}",
+        "WAZUH_API_PORT": "${WAZUH_API_PORT}",
+        "WAZUH_API_USERNAME": "${WAZUH_API_USERNAME}",
+        "WAZUH_API_PASSWORD": "${WAZUH_API_PASSWORD}",
+        "WAZUH_INDEXER_HOST": "${WAZUH_INDEXER_HOST}",
+        "WAZUH_INDEXER_PORT": "${WAZUH_INDEXER_PORT}",
+        "WAZUH_INDEXER_USERNAME": "${WAZUH_INDEXER_USERNAME}",
+        "WAZUH_INDEXER_PASSWORD": "${WAZUH_INDEXER_PASSWORD}",
+        "WAZUH_VERIFY_SSL": "true",
+        "WAZUH_TEST_PROTOCOL": "https",
+        "RUST_LOG": "info"
+      }
+    },
+    "wazuh-gensecai": {
+      "type": "http",
+      "url": "${WAZUH_MCP_URL}",
+      "headers": {
+        "Authorization": "Bearer ${WAZUH_MCP_TOKEN}"
+      }
+    }
+  },
+  "_note": "Community servers: review code and pin a release. 'wazuh' = gbrigandi/mcp-server-wazuh (read-only, stdio). 'wazuh-gensecai' = gensecaihq/Wazuh-MCP-Server (HTTP, e.g. http://127.0.0.1:3000/mcp); mint the token from a wazuh:read-only API key. Remove the entry you do not use."
+}

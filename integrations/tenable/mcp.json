@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "tenable": {
+      "type": "http",
+      "url": "https://cloud.tenable.com/mcp/",
+      "headers": {
+        "X-ApiKeys": "accessKey=${TENABLE_ACCESS_KEY};secretKey=${TENABLE_SECRET_KEY}"
+      }
+    }
+  },
+  "_note": "Official Tenable-hosted Hexa AI MCP server. Remove the headers block to use OAuth sign-in via /mcp instead. Requires a Tenable One Foundation/Advanced license; not available in FedRAMP Moderate. Checked 2026-12."
+}

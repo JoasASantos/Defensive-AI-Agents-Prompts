@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "atlassian": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "headers": {
+        "Authorization": "Basic ${ATLASSIAN_BASIC}"
+      }
+    },
+    "mcp-atlassian": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mcp-atlassian"],
+      "env": {
+        "JIRA_URL": "${JIRA_BASE_URL}",
+        "JIRA_USERNAME": "${JIRA_EMAIL}",
+        "JIRA_API_TOKEN": "${JIRA_API_TOKEN}"
+      }
+    }
+  },
+  "_note": "Pick ONE server. 'atlassian' is the official Atlassian Rovo MCP server (drop the headers block to use OAuth 2.1; ATLASSIAN_BASIC = base64(email:api_token), API-token auth must be enabled by an org admin). 'mcp-atlassian' is community (sooperset): review and pin a version. Checked 2026-12."
+}

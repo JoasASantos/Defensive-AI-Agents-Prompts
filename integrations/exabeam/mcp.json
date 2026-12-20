@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "exabeam": {
+      "type": "http",
+      "url": "${EXABEAM_MCP_URL}"
+    }
+  }
+}

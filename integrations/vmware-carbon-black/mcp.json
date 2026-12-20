@@ -1,0 +1,4 @@
+{
+  "mcpServers": {},
+  "_note": "No MCP server known as of 2026-12; see README for API mapping. Use skills/vendors/vmware-carbon-black/scripts/vmware_carbon_black_api.py (env: CBC_URL, CBC_ORG_KEY, CBC_API_ID, CBC_API_SECRET)."
+}

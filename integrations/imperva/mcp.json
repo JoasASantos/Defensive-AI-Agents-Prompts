@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "imperva": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "-e", "API_ID", "-e", "API_KEY", "ghcr.io/thalesgroup/imperva-cloud-waf-mcp-server:latest"],
+      "env": {
+        "API_ID": "${IMPERVA_API_ID}",
+        "API_KEY": "${IMPERVA_API_KEY}"
+      }
+    }
+  }
+}

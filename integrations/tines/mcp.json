@@ -1,0 +1,9 @@
+{
+  "_note": "Official first-party Tines MCP server (OAuth, story authoring). Replace <tenant>. For SOC actions add your own custom Tines MCP server (MCP Server action template) as a second entry. Checked 2026-12.",
+  "mcpServers": {
+    "tines": {
+      "type": "http",
+      "url": "https://${TINES_TENANT}.tines.com/mcp"
+    }
+  }
+}

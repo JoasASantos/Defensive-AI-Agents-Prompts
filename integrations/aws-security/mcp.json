@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "cloudtrail": {
+      "command": "uvx",
+      "args": ["awslabs.cloudtrail-mcp-server@latest"],
+      "env": { "AWS_PROFILE": "${AWS_SOC_READ_PROFILE}", "AWS_REGION": "${AWS_REGION}", "FASTMCP_LOG_LEVEL": "ERROR" }
+    },
+    "aws-wa-security": {
+      "command": "uvx",
+      "args": ["awslabs.well-architected-security-mcp-server@latest"],
+      "env": { "AWS_PROFILE": "${AWS_SOC_READ_PROFILE}", "AWS_REGION": "${AWS_REGION}", "FASTMCP_LOG_LEVEL": "ERROR" }
+    },
+    "aws-iam": {
+      "command": "uvx",
+      "args": ["awslabs.iam-mcp-server@latest", "--readonly"],
+      "env": { "AWS_PROFILE": "${AWS_SOC_READ_PROFILE}", "FASTMCP_LOG_LEVEL": "ERROR" }
+    },
+    "aws-mcp": {
+      "command": "uvx",
+      "args": ["mcp-proxy-for-aws@1.6.3", "https://aws-mcp.us-east-1.api.aws/mcp", "--metadata", "AWS_REGION=${AWS_REGION}", "--profile", "${AWS_SOC_READ_PROFILE}", "--read-only"]
+    }
+  },
+  "_note": "Pin versions instead of @latest in production. Add a separate 'aws-mcp-respond' entry (profile ${AWS_SOC_RESPOND_PROFILE}, without --read-only) only where tier C actions are approved. Security Hub MCP App installs as a .mcpb bundle in Claude Desktop. Checked 2026-12."
+}

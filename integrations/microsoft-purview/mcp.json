@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "purview-dlm": {
+      "command": "npx",
+      "args": ["-y", "@microsoft/purview-dlm-mcp"],
+      "env": {
+        "DLM_UPN": "${DLM_UPN}",
+        "DLM_ORGANIZATION": "${DLM_ORGANIZATION}"
+      }
+    }
+  },
+  "_note": "No MCP server known as of 2026-12 for Purview DLP incidents, Insider Risk or audit search; see README for API mapping. purview-dlm-mcp is the official Microsoft DLM diagnostics server (read-only cmdlet allowlist); the IT Admins Graph server is configured in integrations/microsoft-entra-id/mcp.json."
+}

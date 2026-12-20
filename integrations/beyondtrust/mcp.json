@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "pathfinder": {
+      "type": "http",
+      "url": "https://mcp.beyondtrust.io/mcp",
+      "headers": {
+        "Authorization": "Bearer ${BT_MCP_TOKEN}"
+      }
+    }
+  }
+}

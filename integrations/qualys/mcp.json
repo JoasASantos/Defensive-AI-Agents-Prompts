@@ -1,0 +1,4 @@
+{
+  "mcpServers": {},
+  "_note": "No official Qualys MCP server known as of 2026-12. Community servers (rijul170/qualys-mcp, nelssec/qualys-mcp archived) are listed in README with warnings; default is the read-only API script. See README for API mapping."
+}

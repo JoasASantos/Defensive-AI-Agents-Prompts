@@ -1,0 +1,4 @@
+{
+  "mcpServers": {},
+  "_note": "Official Darktrace MCP Server exists (GA for Platform Portal users, checked 2026-12), but its transport, URL and auth are documented only in the login-gated Platform Portal MCP Server guide (https://customerportal.darktrace.com/guides/platform-portal-mcp-server). Fill this in from that guide using env-var placeholders such as ${DARKTRACE_MCP_URL} and ${DARKTRACE_MCP_TOKEN}; prefer the read-only connection mode. See README."
+}

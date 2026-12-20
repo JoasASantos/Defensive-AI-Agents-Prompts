@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "netskope": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp-preview.goskope.com/${NETSKOPE_TENANT}/${NETSKOPE_MCP_ACCESS_CODE}/mcp",
+        "--header",
+        "Authorization: Bearer ${NETSKOPE_API_TOKEN}"
+      ],
+      "env": {
+        "NETSKOPE_API_TOKEN": "${NETSKOPE_API_TOKEN}"
+      }
+    }
+  },
+  "_note": "Official Netskope MCP server is a hosted technology preview (access by request). Use a READ-ONLY REST API v2 token. Tool names are not published: list them with /mcp."
+}

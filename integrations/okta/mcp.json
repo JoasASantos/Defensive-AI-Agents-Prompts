@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "okta": {
+      "command": "uvx",
+      "args": ["okta-mcp-server"],
+      "env": {
+        "OKTA_ORG_URL": "${OKTA_ORG_URL}",
+        "OKTA_CLIENT_ID": "${OKTA_CLIENT_ID}",
+        "OKTA_SCOPES": "okta.users.read okta.groups.read okta.apps.read okta.logs.read okta.policies.read",
+        "OKTA_PRIVATE_KEY": "${OKTA_PRIVATE_KEY}",
+        "OKTA_KEY_ID": "${OKTA_KEY_ID}"
+      }
+    }
+  }
+}

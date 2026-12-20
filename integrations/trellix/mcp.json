@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "trellix-helix": {
+      "command": "/path/to/mcp-helix/.venv/bin/mcp-helix",
+      "args": [],
+      "env": {
+        "TRELLIX_CLIENT_ID": "${TRELLIX_CLIENT_ID}",
+        "TRELLIX_CLIENT_SECRET": "${TRELLIX_CLIENT_SECRET}",
+        "TRELLIX_API_KEY": "${TRELLIX_API_KEY}",
+        "TRELLIX_TOKEN_ENDPOINT": "${TRELLIX_IAM_URL}",
+        "API_BASE_URL": "${HELIX_API_BASE_URL}"
+      }
+    },
+    "trellix-hx": {
+      "command": "/path/to/FireEye-HX-On-Prem-MCP-Server/venv/bin/python",
+      "args": ["/path/to/FireEye-HX-On-Prem-MCP-Server/server.py"],
+      "env": {
+        "HX_HOST": "${HX_HOST}",
+        "HX_USER": "${HX_USER}",
+        "HX_PASS": "${HX_PASS}"
+      }
+    }
+  },
+  "_note": "Community servers only (no official Trellix MCP known as of 2026-12): review the code, pin a commit, deny write tools (see README). Trellix EDR cloud and ePO have no MCP server; use skills/vendors/trellix/scripts/trellix_api.py."
+}

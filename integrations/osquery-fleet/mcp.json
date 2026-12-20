@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "fleet": {
+      "type": "http",
+      "url": "${FLEET_URL}/api/v1/fleet/mcp",
+      "headers": { "Authorization": "Bearer ${FLEET_MCP_TOKEN}" }
+    },
+    "fleet-standalone": {
+      "command": "${FLEET_MCP_BIN}",
+      "args": ["-transport", "stdio"],
+      "env": {
+        "FLEET_BASE_URL": "${FLEET_URL}",
+        "FLEET_API_KEY": "${FLEET_API_KEY}",
+        "MCP_AUTH_TOKEN": "${MCP_AUTH_TOKEN}"
+      }
+    }
+  },
+  "_note": "Official Fleet MCP (built-in, Fleet Premium >= 4.95; or standalone fleetdm/fleet cmd/fleet-mcp for Fleet Free / older). Checked 2026-12. Keep only one. Community alternative: SimplyMinimal/fleet-mcp (uvx fleet-mcp run, FLEET_SERVER_URL, FLEET_API_TOKEN, FLEET_READONLY=true)."
+}

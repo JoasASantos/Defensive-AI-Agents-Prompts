@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "misp": {
+      "command": "misp-mcp",
+      "args": [],
+      "env": {
+        "MISP_URL": "${MISP_URL}",
+        "MISP_API_KEY": "${MISP_API_KEY}",
+        "MISP_VERIFYCERT": "true"
+      }
+    }
+  },
+  "_note": "Official read-only MISP MCP server (github.com/MISP/misp-mcp, pip install misp-mcp; pin the version). Early release (v0.1.x). Checked 2026-12."
+}

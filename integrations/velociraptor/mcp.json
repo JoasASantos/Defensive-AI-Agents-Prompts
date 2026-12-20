@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "velociraptor": {
+      "command": "velociraptor-mcp-server",
+      "args": [],
+      "env": {
+        "VELOCIRAPTOR_API_KEY": "${VELOCIRAPTOR_API_CONFIG}",
+        "VELOCIRAPTOR_READ_ONLY": "true",
+        "VELOCIRAPTOR_MAX_ROWS": "500",
+        "VELOCIRAPTOR_SSL_VERIFY": "true"
+      }
+    },
+    "velociraptor_mg": {
+      "command": "${MCP_VELOCIRAPTOR_PYTHON}",
+      "args": ["${MCP_VELOCIRAPTOR_BRIDGE}"],
+      "env": {
+        "VELOCIRAPTOR_API_CONFIG": "${VELOCIRAPTOR_API_CONFIG}",
+        "VELOCIRAPTOR_ORG_ID": "${VELOCIRAPTOR_ORG_ID}"
+      }
+    }
+  },
+  "_note": "Community servers (socfortress/velociraptor-mcp-server, mgreen27/mcp-velociraptor), checked 2026-12. Pin a commit. Keep only the one you use. MCP_VELOCIRAPTOR_BRIDGE = path to mcp_velociraptor_bridge.py."
+}

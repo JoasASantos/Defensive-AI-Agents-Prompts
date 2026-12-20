@@ -1,0 +1,19 @@
+name: validate
+on: [push, pull_request]
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Validate skills
+        run: python3 scripts/validate.py
+      - name: Indexes are up to date
+        run: |
+          python3 scripts/build_index.py
+          git diff --exit-code docs/catalog.md docs/integrations-index.md .claude-plugin/marketplace.json
+      - name: Installer smoke test
+        run: |
+          scripts/install.sh --dest "$RUNNER_TEMP/skills" --mode copy
+          test -f "$RUNNER_TEMP/skills/alert-triage/SKILL.md"

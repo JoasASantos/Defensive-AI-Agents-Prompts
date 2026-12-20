@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "defender-triage": {
+      "type": "http",
+      "url": "https://sentinel.microsoft.com/mcp/triage"
+    }
+  },
+  "_note": "Official Microsoft Sentinel MCP triage collection (read-only, Entra sign-in, Security Reader). Works with Defender XDR/MDE without a Sentinel workspace. Checked 2026-12. Response actions: use skills/vendors/microsoft-defender-xdr/scripts/microsoft_defender_xdr_api.py. Community server (MenkW/Defender-MCP) config is in README.md."
+}

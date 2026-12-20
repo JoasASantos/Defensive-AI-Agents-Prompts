@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "zeek": {
+      "command": "npm",
+      "args": ["exec", "--yes", "--package=zeek-mcp@4.0.0", "--", "zeek-mcp"],
+      "env": {
+        "ZEEK_LOG_DIR": "${ZEEK_LOG_DIR}",
+        "ZEEK_LOG_FORMAT": "json",
+        "SURICATA_EVE_LOG": "${SURICATA_EVE_LOG}"
+      }
+    }
+  },
+  "_note": "Community server (lidless-labs/zeek-mcp, checked 2026-12): review the code and keep the version pinned. Mutation tools stay disabled unless ZEEK_ALLOW_MUTATION=1 is set; do not set it in the read profile."
+}

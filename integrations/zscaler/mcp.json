@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "zscaler": {
+      "command": "uvx",
+      "args": ["zscaler-mcp", "--services", "zia,zpa,zdx,zcc,zins"],
+      "env": {
+        "ZSCALER_CLIENT_ID": "${ZSCALER_CLIENT_ID}",
+        "ZSCALER_CLIENT_SECRET": "${ZSCALER_CLIENT_SECRET}",
+        "ZSCALER_VANITY_DOMAIN": "${ZSCALER_VANITY_DOMAIN}",
+        "ZSCALER_CUSTOMER_ID": "${ZSCALER_CUSTOMER_ID}",
+        "ZSCALER_MCP_WRITE_ENABLED": "false"
+      }
+    }
+  }
+}

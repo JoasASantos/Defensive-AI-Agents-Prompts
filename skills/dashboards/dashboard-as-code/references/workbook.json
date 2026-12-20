@@ -1,0 +1,172 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "## SOC Operations\nEach panel answers one question. Times in UTC. Rates show n; rates with n < 20 are shown in grey."
+      },
+      "name": "text-header"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "b1f0c8a2-0000-4000-8000-000000000001",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "value": {"durationMs": 604800000},
+            "typeSettings": {
+              "selectableValues": [
+                {"durationMs": 86400000},
+                {"durationMs": 604800000},
+                {"durationMs": 2592000000},
+                {"durationMs": 7776000000}
+              ],
+              "allowCustom": true
+            }
+          },
+          {
+            "id": "b1f0c8a2-0000-4000-8000-000000000002",
+            "version": "KqlParameterItem/1.0",
+            "name": "Severity",
+            "label": "Severity",
+            "type": 2,
+            "multiSelect": true,
+            "quote": "'",
+            "delimiter": ",",
+            "isRequired": true,
+            "jsonData": "[\"High\",\"Medium\",\"Low\",\"Informational\"]",
+            "value": ["High", "Medium", "Low", "Informational"],
+            "typeSettings": {"showDefault": false}
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "parameters-global"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityIncident\n| where CreatedTime {TimeRange}\n| summarize arg_max(LastModifiedTime, *) by IncidentNumber\n| where Severity in ({Severity})\n| summarize Open = countif(Status != \"Closed\"), Created = count()\n| extend Label = \"Incidents (open / created)\"\n| project Label, Open, Created",
+        "size": 4,
+        "title": "Is the queue growing? (open vs created in range)",
+        "noDataMessage": "No incidents in range: check the connector before reading this as zero.",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "tiles",
+        "tileSettings": {
+          "titleContent": {"columnMatch": "Label"},
+          "leftContent": {
+            "columnMatch": "Open",
+            "formatter": 12,
+            "formatOptions": {"palette": "auto"},
+            "numberFormat": {"unit": 17, "options": {"maximumSignificantDigits": 3}}
+          },
+          "secondaryContent": {"columnMatch": "Created", "formatter": 1},
+          "showBorder": true
+        }
+      },
+      "customWidth": "33",
+      "name": "kpi-open-vs-created"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityIncident\n| where CreatedTime {TimeRange}\n| summarize arg_max(LastModifiedTime, *) by IncidentNumber\n| where Severity in ({Severity}) and isnotempty(FirstModifiedTime)\n| extend tta_min = datetime_diff('minute', FirstModifiedTime, CreatedTime)\n| summarize MTTA_P50 = percentile(tta_min, 50), MTTA_P90 = percentile(tta_min, 90), n = count() by Severity",
+        "size": 4,
+        "title": "Are we acknowledging fast enough? (MTTA minutes, P50/P90, n)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "MTTA_P90",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "colors",
+                "thresholdsGrid": [
+                  {"operator": ">=", "thresholdValue": "60", "representation": "redBright", "text": "{0}{1} min (bad)"},
+                  {"operator": ">=", "thresholdValue": "30", "representation": "orange", "text": "{0}{1} min (warn)"},
+                  {"operator": "Default", "thresholdValue": null, "representation": "green", "text": "{0}{1} min (ok)"}
+                ]
+              }
+            },
+            {"columnMatch": "n", "formatter": 0, "formatOptions": {"customColumnWidthSetting": "8ch"}}
+          ]
+        }
+      },
+      "customWidth": "67",
+      "name": "table-mtta"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityAlert\n| where TimeGenerated {TimeRange}\n| where AlertSeverity in ({Severity})\n| summarize Alerts = count() by bin(TimeGenerated, {TimeRange:grain}), AlertSeverity",
+        "size": 0,
+        "title": "Is alert volume changing? (alerts per interval by severity)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "timechart",
+        "chartSettings": {
+          "seriesLabelSettings": [
+            {"seriesName": "High", "color": "red"},
+            {"seriesName": "Medium", "color": "orange"},
+            {"seriesName": "Low", "color": "blue"},
+            {"seriesName": "Informational", "color": "gray"}
+          ],
+          "ySettings": {"min": 0}
+        }
+      },
+      "name": "timechart-volume"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "title": "Quality (tab/group example)",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "SecurityIncident\n| where CreatedTime {TimeRange}\n| summarize arg_max(LastModifiedTime, *) by IncidentNumber\n| where Status == \"Closed\"\n| mv-expand AlertId = AlertIds to typeof(string)\n| join kind=inner (SecurityAlert | where TimeGenerated {TimeRange} | project AlertId = SystemAlertId, AlertName) on AlertId\n| summarize n = dcount(IncidentNumber), fp = dcountif(IncidentNumber, Classification == \"FalsePositive\") by AlertName\n| extend FP_rate_pct = iff(n < 20, real(null), round(100.0 * fp / n, 1))\n| order by fp desc\n| take 15",
+              "size": 0,
+              "title": "Which rules waste analyst time? (FP rate per rule, n shown; blank = n < 20)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {"columnMatch": "FP_rate_pct", "formatter": 8, "formatOptions": {"min": 0, "max": 100, "palette": "greenRed"}}
+                ],
+                "sortBy": [{"itemKey": "fp", "sortOrder": 2}]
+              }
+            },
+            "name": "table-fp-rate"
+          }
+        ]
+      },
+      "name": "group-quality"
+    }
+  ],
+  "fallbackResourceIds": ["<WORKSPACE_RESOURCE_ID>"],
+  "fromTemplateId": "sentinel-UserWorkbook",
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

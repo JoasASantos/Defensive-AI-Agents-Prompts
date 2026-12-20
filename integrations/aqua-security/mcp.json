@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "trivy": {
+      "command": "trivy",
+      "args": ["mcp"]
+    }
+  },
+  "_note": "Trivy MCP (aquasecurity/trivy-mcp) is the only Aqua MCP server with public setup docs as of 2026-12. For Aqua Platform mode, run 'trivy mcp auth login --key ${AQUA_KEY} --secret ${AQUA_SECRET} --region ${AQUA_REGION}' once and add '--use-aqua-platform' to args. Aqua Compass MCP: endpoint and auth TODO-verify with Aqua customer docs. Aqua Platform reads: see README API mapping."
+}

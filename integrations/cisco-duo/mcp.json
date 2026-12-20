@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "duo": {
+      "type": "http",
+      "url": "http://127.0.0.1:8080/mcp",
+      "headers": {
+        "X-Duo-Ikey": "${DUO_IKEY}",
+        "X-Duo-Skey": "${DUO_SKEY}",
+        "X-Duo-Api-Host": "${DUO_API_HOST}"
+      }
+    }
+  },
+  "_note": "Community server (MSPbotsAIFramework/duo-mcp), self-hosted on localhost. Review and pin a commit first. No auth-log tool: use the API script for idp.signin_logs."
+}

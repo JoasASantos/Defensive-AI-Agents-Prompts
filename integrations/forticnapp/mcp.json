@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "forticnapp": {
+      "command": "forticnapp-mcp",
+      "args": [],
+      "env": {
+        "FORTICNAPP_API_BASE_URL": "${FORTICNAPP_API_BASE_URL}",
+        "FORTICNAPP_KEY_ID": "${FORTICNAPP_KEY_ID}",
+        "FORTICNAPP_API_SECRET": "${FORTICNAPP_API_SECRET}",
+        "FORTICNAPP_OPENAPI_SPEC": "${FORTICNAPP_OPENAPI_SPEC}",
+        "FORTICNAPP_ENABLED_TAGS": "Alerts,Entities,Vulnerabilities,VulnerabilityExceptions,Inventory,Policies,Reports,CloudAccounts,Events",
+        "ENABLE_MUTATION_TOOLS": "false"
+      }
+    }
+  },
+  "_note": "Community server svuillaume/forticnapp-mcp (not published by Fortinet). Install from a pinned commit (pip install from a git clone); FORTICNAPP_OPENAPI_SPEC must be the absolute path to lw.yaml in that clone. Keep ENABLE_MUTATION_TOOLS=false on this read server."
+}

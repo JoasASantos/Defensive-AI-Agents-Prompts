@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "entra": {
+      "type": "http",
+      "url": "https://mcp.svc.cloud.microsoft/admin"
+    },
+    "lokka": {
+      "command": "npx",
+      "args": ["-y", "@merill/lokka"],
+      "env": {
+        "TENANT_ID": "${ENTRA_TENANT_ID}",
+        "CLIENT_ID": "${ENTRA_READ_CLIENT_ID}",
+        "CLIENT_SECRET": "${ENTRA_READ_CLIENT_SECRET}"
+      }
+    }
+  },
+  "_note": "Use one of the two. 'entra' is the official Microsoft server (delegated OAuth, sign in via /mcp). 'lokka' is community: pin a version and give it read-only app permissions."
+}

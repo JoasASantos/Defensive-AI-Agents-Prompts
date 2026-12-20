@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "pingone": {
+      "command": "pingone-mcp-server",
+      "args": ["run"],
+      "env": {
+        "PINGONE_MCP_ENVIRONMENT_ID": "${PINGONE_MCP_ENVIRONMENT_ID}",
+        "PINGONE_AUTHORIZATION_CODE_CLIENT_ID": "${PINGONE_AUTHORIZATION_CODE_CLIENT_ID}",
+        "PINGONE_ROOT_DOMAIN": "${PINGONE_ROOT_DOMAIN}"
+      }
+    }
+  }
+}

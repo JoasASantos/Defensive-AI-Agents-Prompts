@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "graylog": {
+      "type": "http",
+      "url": "${GRAYLOG_URL}/api/mcp",
+      "headers": {
+        "Authorization": "Basic ${GRAYLOG_MCP_BASIC}"
+      }
+    }
+  },
+  "_note": "Built-in Graylog 7+ MCP server (experimental). GRAYLOG_MCP_BASIC = base64('<api token>:token'). Enable under System > Configurations > MCP. Checked 2026-12."
+}

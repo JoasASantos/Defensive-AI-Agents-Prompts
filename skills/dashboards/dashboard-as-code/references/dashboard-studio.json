@@ -1,0 +1,147 @@
+{
+  "title": "SOC Operations",
+  "description": "Each panel answers one question. Times in UTC. Rates show n; rates with n < 20 are shown in grey.",
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {"token": "global_time", "defaultValue": "-7d@h,now"}
+    },
+    "input_urgency": {
+      "type": "input.multiselect",
+      "title": "Severity",
+      "options": {
+        "token": "urgency",
+        "items": [
+          {"label": "critical", "value": "critical"},
+          {"label": "high", "value": "high"},
+          {"label": "medium", "value": "medium"},
+          {"label": "low", "value": "low"},
+          {"label": "informational", "value": "informational"}
+        ],
+        "defaultValue": ["critical", "high", "medium", "low", "informational"],
+        "valuePrefix": "\"",
+        "valueSuffix": "\"",
+        "delimiter": ","
+      }
+    }
+  },
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {"earliest": "$global_time.earliest$", "latest": "$global_time.latest$"}
+        }
+      }
+    }
+  },
+  "dataSources": {
+    "ds_base_notables": {
+      "type": "ds.search",
+      "name": "Base: notables in range",
+      "options": {
+        "query": "`notable` | search urgency IN ($urgency$) | eval tta_min=if(isnotnull(review_time),(review_time-_time)/60,null()) | fields _time rule_name urgency status_label owner disposition_label tta_min"
+      }
+    },
+    "ds_mtta_p90": {
+      "type": "ds.chain",
+      "name": "MTTA P90",
+      "options": {
+        "extend": "ds_base_notables",
+        "query": "| stats perc90(tta_min) AS mtta_p90 count(tta_min) AS n | eval mtta_p90=round(mtta_p90,0)"
+      }
+    },
+    "ds_volume": {
+      "type": "ds.chain",
+      "name": "Volume by urgency",
+      "options": {
+        "extend": "ds_base_notables",
+        "query": "| timechart span=1h count BY urgency"
+      }
+    },
+    "ds_fp_rate": {
+      "type": "ds.chain",
+      "name": "FP rate per rule",
+      "options": {
+        "extend": "ds_base_notables",
+        "query": "| where status_label=\"Closed\" | stats count AS n count(eval(match(disposition_label,\"(?i)false\"))) AS fp BY rule_name | eval fp_rate_pct=if(n<20,null(),round(100*fp/n,1)) | sort - fp | head 15"
+      }
+    }
+  },
+  "visualizations": {
+    "viz_header": {
+      "type": "splunk.markdown",
+      "options": {"markdown": "## SOC Operations\nData as of last refresh (UTC). Grey = n too small to judge."}
+    },
+    "viz_mtta_p90": {
+      "type": "splunk.singlevalue",
+      "title": "Are we acknowledging fast enough? (MTTA P90, minutes)",
+      "description": "P90 of first review time minus notable creation time. Target <= 30 min.",
+      "dataSources": {"primary": "ds_mtta_p90"},
+      "options": {
+        "majorValue": "> primary | seriesByName('mtta_p90') | lastPoint()",
+        "majorColor": "> majorValue | rangeValue(majorColorConfig)",
+        "unit": "min",
+        "underLabel": "P90; n shown in drill-down"
+      },
+      "context": {
+        "majorColorConfig": [
+          {"to": 30, "value": "#15803D"},
+          {"from": 30, "to": 60, "value": "#B45309"},
+          {"from": 60, "value": "#B91C1C"}
+        ]
+      }
+    },
+    "viz_volume": {
+      "type": "splunk.line",
+      "title": "Is alert volume changing? (notables per hour by urgency)",
+      "dataSources": {"primary": "ds_volume"},
+      "options": {
+        "yAxisMin": 0,
+        "seriesColorsByField": {
+          "critical": "#7F1D1D",
+          "high": "#DC2626",
+          "medium": "#F59E0B",
+          "low": "#2563EB",
+          "informational": "#6B7280"
+        }
+      }
+    },
+    "viz_fp_rate": {
+      "type": "splunk.table",
+      "title": "Which rules waste analyst time? (FP rate per rule; blank = n < 20)",
+      "dataSources": {"primary": "ds_fp_rate"},
+      "options": {
+        "columnFormat": {
+          "fp_rate_pct": {
+            "rowBackgroundColors": "> table | seriesByName('fp_rate_pct') | rangeValue(fpColorConfig)"
+          }
+        }
+      },
+      "context": {
+        "fpColorConfig": [
+          {"to": 50, "value": "#15803D"},
+          {"from": 50, "to": 80, "value": "#B45309"},
+          {"from": 80, "value": "#B91C1C"}
+        ]
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {"query": "`notable` rule_name=\"$row.rule_name.value$\"", "earliest": "$global_time.earliest$", "latest": "$global_time.latest$", "newTab": true}
+        }
+      ]
+    }
+  },
+  "layout": {
+    "type": "grid",
+    "options": {"width": 1440, "height": 960},
+    "globalInputs": ["input_time", "input_urgency"],
+    "structure": [
+      {"item": "viz_header", "type": "block", "position": {"x": 0, "y": 0, "w": 1440, "h": 80}},
+      {"item": "viz_mtta_p90", "type": "block", "position": {"x": 0, "y": 80, "w": 360, "h": 180}},
+      {"item": "viz_volume", "type": "block", "position": {"x": 360, "y": 80, "w": 1080, "h": 300}},
+      {"item": "viz_fp_rate", "type": "block", "position": {"x": 0, "y": 380, "w": 1440, "h": 400}}
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "scc": {
+      "type": "http",
+      "url": "https://securitycenter.googleapis.com/mcp/investigate",
+      "headers": {
+        "Authorization": "Bearer ${GOOGLE_OAUTH_ACCESS_TOKEN}"
+      }
+    },
+    "scc-local": {
+      "command": "uvx",
+      "args": ["scc_mcp"],
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "${GOOGLE_APPLICATION_CREDENTIALS}"
+      }
+    }
+  },
+  "_note": "scc = Google-managed remote SCC MCP (enable with gcloud beta services mcp enable securitycenter.googleapis.com). scc-local = google/mcp-security server/scc (pin a version). Keep one or both. Token expires ~1h."
+}

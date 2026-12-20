@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "sumo-logic": {
+      "type": "http",
+      "url": "${SUMO_MCP_URL}"
+    }
+  },
+  "_note": "SUMO_MCP_URL = https://mcp.sumologic.com/mcp (US1) or https://mcp.<us2|eu|de|jp|au|kr|ca|fed>.sumologic.com/mcp. OAuth 2.0: authenticate with /mcp in Claude Code. CH and ESC deployments are not supported."
+}

@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "sentinel-data": {
+      "type": "http",
+      "url": "https://sentinel.microsoft.com/mcp/data-exploration"
+    },
+    "sentinel-triage": {
+      "type": "http",
+      "url": "https://sentinel.microsoft.com/mcp/triage"
+    },
+    "azure-mcp": {
+      "command": "npx",
+      "args": ["-y", "@azure/mcp@latest", "server", "start", "--namespace", "monitor", "--read-only"],
+      "env": {
+        "AZURE_TENANT_ID": "${AZURE_TENANT_ID}",
+        "AZURE_CLIENT_ID": "${SENTINEL_READ_CLIENT_ID}",
+        "AZURE_CLIENT_SECRET": "${SENTINEL_READ_CLIENT_SECRET}"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "_note": "Official StrangeBee TheHiveMCP (github.com/StrangeBeeCorp/TheHiveMCP). Download a pinned release binary. Keep PERMISSIONS_CONFIG=read_only unless a reviewed YAML permissions file is used.",
+  "mcpServers": {
+    "thehive": {
+      "command": "/usr/local/bin/thehivemcp",
+      "args": [],
+      "env": {
+        "THEHIVE_URL": "${THEHIVE_URL}",
+        "THEHIVE_API_KEY": "${THEHIVE_API_KEY}",
+        "THEHIVE_ORGANISATION": "${THEHIVE_ORGANISATION}",
+        "PERMISSIONS_CONFIG": "read_only"
+      }
+    }
+  }
+}

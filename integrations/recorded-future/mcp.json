@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "recorded-future": {
+      "type": "http",
+      "url": "https://mcp.recordedfuture.com/mcp"
+    }
+  },
+  "_note": "Official remote Recorded Future MCP (OAuth sign-in; setup: support.recordedfuture.com article 52470642765587). Tool names published in the RF Support article 'Recorded Future MCP: Available Tools' (login): TODO-verify with tools/list. Includes write tools (watch lists, analyst notes). Checked 2026-12."
+}

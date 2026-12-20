@@ -1,0 +1,162 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_LOGS",
+      "label": "Security logs",
+      "description": "Azure Monitor (Log Analytics), Elasticsearch, Splunk or Loki data source holding alerts/cases",
+      "type": "datasource",
+      "pluginId": "grafana-azure-monitor-datasource",
+      "pluginName": "Azure Monitor"
+    }
+  ],
+  "title": "SOC Operations",
+  "uid": "soc-operations",
+  "description": "Each panel answers one question. Times in UTC. Rates show n; rates with n < 20 are shown in grey.",
+  "tags": ["security", "soc", "dashboard-as-code"],
+  "timezone": "utc",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15m",
+  "time": {"from": "now-7d", "to": "now"},
+  "templating": {
+    "list": [
+      {
+        "name": "severity",
+        "label": "Severity",
+        "type": "custom",
+        "query": "High,Medium,Low,Informational",
+        "multi": true,
+        "includeAll": true,
+        "current": {"text": "All", "value": "$__all"}
+      }
+    ]
+  },
+  "annotations": {"list": []},
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Speed",
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "MTTA P90 (min)",
+      "description": "Are we acknowledging fast enough? P90 of first modification minus creation, incidents created in range. Target <= 30 min.",
+      "datasource": {"type": "grafana-azure-monitor-datasource", "uid": "${DS_LOGS}"},
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 1},
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Log Analytics",
+          "azureLogAnalytics": {
+            "query": "SecurityIncident\n| where $__timeFilter(CreatedTime)\n| summarize arg_max(LastModifiedTime, *) by IncidentNumber\n| where Severity in (${severity:singlequote}) and isnotempty(FirstModifiedTime)\n| extend tta = datetime_diff('minute', FirstModifiedTime, CreatedTime)\n| summarize mtta_p90 = percentile(tta, 90), n = count()",
+            "resultFormat": "table",
+            "resources": ["<WORKSPACE_RESOURCE_ID>"]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "decimals": 0,
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "#15803D", "value": null},
+              {"color": "#B45309", "value": 30},
+              {"color": "#B91C1C", "value": 60}
+            ]
+          }
+        },
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "n"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "#6B7280"}}, {"id": "unit", "value": "none"}, {"id": "displayName", "value": "n"}]}
+        ]
+      },
+      "options": {
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Alerts per hour by severity",
+      "description": "Is alert volume changing? Dashed line = weekly median baseline.",
+      "datasource": {"type": "grafana-azure-monitor-datasource", "uid": "${DS_LOGS}"},
+      "gridPos": {"h": 8, "w": 18, "x": 6, "y": 1},
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Log Analytics",
+          "azureLogAnalytics": {
+            "query": "SecurityAlert\n| where $__timeFilter(TimeGenerated)\n| where AlertSeverity in (${severity:singlequote})\n| summarize Alerts = count() by bin(TimeGenerated, 1h), AlertSeverity\n| order by TimeGenerated asc",
+            "resultFormat": "time_series",
+            "resources": ["<WORKSPACE_RESOURCE_ID>"]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 0, "spanNulls": false, "showPoints": "never"}
+        },
+        "overrides": [
+          {"matcher": {"id": "byRegexp", "options": ".*High.*"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "#DC2626"}}]},
+          {"matcher": {"id": "byRegexp", "options": ".*Medium.*"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "#F59E0B"}}]},
+          {"matcher": {"id": "byRegexp", "options": ".*Low.*"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "#2563EB"}}]},
+          {"matcher": {"id": "byRegexp", "options": ".*Informational.*"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "#6B7280"}}]}
+        ]
+      },
+      "options": {
+        "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "FP rate per rule (blank = n < 20)",
+      "description": "Which rules waste analyst time? Closed incidents in range, classified FalsePositive / n.",
+      "datasource": {"type": "grafana-azure-monitor-datasource", "uid": "${DS_LOGS}"},
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 9},
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Log Analytics",
+          "azureLogAnalytics": {
+            "query": "SecurityIncident\n| where $__timeFilter(CreatedTime)\n| summarize arg_max(LastModifiedTime, *) by IncidentNumber\n| where Status == 'Closed'\n| summarize n = count(), fp = countif(Classification == 'FalsePositive') by Title\n| extend fp_rate_pct = iff(n < 20, real(null), round(100.0 * fp / n, 1))\n| order by fp desc\n| take 15",
+            "resultFormat": "table",
+            "resources": ["<WORKSPACE_RESOURCE_ID>"]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"custom": {"align": "auto", "cellOptions": {"type": "auto"}}},
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "fp_rate_pct"},
+            "properties": [
+              {"id": "unit", "value": "percent"},
+              {"id": "custom.cellOptions", "value": {"type": "color-background"}},
+              {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "#15803D", "value": null}, {"color": "#B45309", "value": 50}, {"color": "#B91C1C", "value": 80}]}},
+              {"id": "links", "value": [{"title": "Open rule incidents", "url": "/d/soc-triage?var-title=${__data.fields.Title:percentencode}&${__url_time_range}"}]}
+            ]
+          }
+        ]
+      },
+      "options": {"showHeader": true, "sortBy": [{"displayName": "fp", "desc": true}]}
+    }
+  ]
+}

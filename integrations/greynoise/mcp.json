@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "greynoise": {
+      "command": "npx",
+      "args": ["-y", "@greynoise/greynoise-mcp-server", "--transport", "stdio"],
+      "env": {
+        "GREYNOISE_API_KEY": "${GREYNOISE_API_KEY}"
+      }
+    }
+  },
+  "_note": "Official GreyNoise MCP server (npm @greynoise/greynoise-mcp-server, repo github.com/GreyNoise-Intelligence/greynoise-mcp-server). Requires an Enterprise API key. Pin a version (e.g. @greynoise/greynoise-mcp-server@<version>) after review. Checked 2026-12."
+}

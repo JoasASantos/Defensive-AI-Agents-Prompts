@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "proofpoint": {
+      "command": "npx",
+      "args": ["-y", "@wyre-ai/proofpoint-mcp"],
+      "env": {
+        "PROOFPOINT_SERVICE_PRINCIPAL": "${PROOFPOINT_SERVICE_PRINCIPAL}",
+        "PROOFPOINT_SERVICE_SECRET": "${PROOFPOINT_SERVICE_SECRET}",
+        "PROOFPOINT_BASE_URL": "https://tap-api-v2.proofpoint.com"
+      }
+    }
+  }
+}

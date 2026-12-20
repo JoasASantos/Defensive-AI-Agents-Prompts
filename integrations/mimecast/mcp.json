@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "mimecast": {
+      "command": "npx",
+      "args": ["-y", "@wyre-ai/mimecast-mcp"],
+      "env": {
+        "MIMECAST_CLIENT_ID": "${MIMECAST_CLIENT_ID}",
+        "MIMECAST_CLIENT_SECRET": "${MIMECAST_CLIENT_SECRET}",
+        "MIMECAST_REGION": "${MIMECAST_REGION}"
+      }
+    }
+  }
+}

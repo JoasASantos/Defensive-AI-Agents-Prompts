@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "qradar": {
+      "type": "http",
+      "url": "http://127.0.0.1:5001/mcp"
+    },
+    "qradar-stdio": {
+      "command": "python",
+      "args": ["${QRADAR_MCP_DIR}/stdio_server.py"],
+      "env": {
+        "QRADAR_HOST": "${QRADAR_HOST}",
+        "QRADAR_AUTH_TOKEN": "${QRADAR_READ_TOKEN}",
+        "REQUESTS_CA_BUNDLE": "${QRADAR_CA_BUNDLE}"
+      }
+    }
+  },
+  "_note": "Use one of the two entries. The HTTP server reads QRADAR_HOST/QRADAR_AUTH_TOKEN from its own .env (docker-compose). stdio launch command is TODO-verify (stdio_server.py is the documented entry point)."
+}

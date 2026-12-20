@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "panther": {
+      "command": "uvx",
+      "args": ["mcp-panther==2.2.0"],
+      "env": {
+        "PANTHER_INSTANCE_URL": "${PANTHER_INSTANCE_URL}",
+        "PANTHER_API_TOKEN": "${PANTHER_API_TOKEN}"
+      }
+    }
+  },
+  "_note": "Official panther-labs/mcp-panther (stdio). Pin to the latest release you have reviewed. Use a read-only token here. Checked 2026-12."
+}

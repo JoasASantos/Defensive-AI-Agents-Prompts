@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rapid7-mcp-gateway": {
+      "type": "http",
+      "url": "${RAPID7_MCP_URL}"
+    }
+  }
+}

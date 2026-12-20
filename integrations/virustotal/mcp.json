@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "gti": {
+      "command": "uvx",
+      "args": ["gti_mcp"],
+      "env": {
+        "VT_APIKEY": "${VT_APIKEY}"
+      }
+    },
+    "virustotal": {
+      "type": "http",
+      "url": "https://ai.virustotal.com/mcp"
+    }
+  },
+  "_note": "gti: official Google Threat Intelligence MCP (PyPI gti-mcp, github.com/google/mcp-security/tree/main/server/gti); same server as integrations/google-secops, configure it once. Leave GTI_ALLOWED_UPLOAD_DIR unset to keep analyse_file disabled. virustotal: official VirusTotal VTAI remote MCP (github.com/VirusTotal/virustotal-mcp), browser OAuth; grant only vt:reports:read to the agent. Pin versions after review. Checked 2026-12."
+}

@@ -1,0 +1,1729 @@
+{
+  "name": "defensive-ai",
+  "owner": {
+    "name": "Defensive AI Agents Prompts contributors"
+  },
+  "metadata": {
+    "description": "Vendor-neutral blue-team skills for AI agents: SOC automation, response actions, hunting, DFIR, detection engineering, dashboards and vendor integrations.",
+    "version": "1.1.0"
+  },
+  "plugins": [
+    {
+      "name": "defensive-ai-soc-operations",
+      "description": "N1/N2 SOC automation: alert triage, phishing, IOC enrichment, EDR investigation, escalation, handover, tuning, metrics",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/soc-operations"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "soc-operations"
+      ]
+    },
+    {
+      "name": "defensive-ai-incident-response",
+      "description": "Incident command, containment, ransomware, BEC, insider threat and incident reporting (NIST SP 800-61r3)",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/incident-response"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "incident-response"
+      ]
+    },
+    {
+      "name": "defensive-ai-response-actions",
+      "description": "Safe, approval-gated response actions: isolate host, block IOC, disable account, revoke sessions, purge mail, rollback",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/response-actions"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "response-actions"
+      ]
+    },
+    {
+      "name": "defensive-ai-threat-hunting",
+      "description": "Hypothesis-driven hunting (PEAK), lateral movement, persistence, C2 beaconing, LOLBins and query translation",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/threat-hunting"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "threat-hunting"
+      ]
+    },
+    {
+      "name": "defensive-ai-detection-engineering",
+      "description": "Sigma and YARA authoring, detection review and MITRE ATT&CK coverage mapping",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/detection-engineering"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "detection-engineering"
+      ]
+    },
+    {
+      "name": "defensive-ai-digital-forensics",
+      "description": "Windows, Linux and memory forensics, timelines, static malware triage and chain of custody",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/digital-forensics"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "digital-forensics"
+      ]
+    },
+    {
+      "name": "defensive-ai-cloud-identity",
+      "description": "CSPM triage, cloud and Kubernetes incidents, identity compromise and access reviews",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/cloud-identity"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "cloud-identity"
+      ]
+    },
+    {
+      "name": "defensive-ai-network-security",
+      "description": "Firewall audits, WAF events, network traffic and DNS threat analysis",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/network-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "network-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-data-protection",
+      "description": "DLP incident triage",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/data-protection"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "data-protection"
+      ]
+    },
+    {
+      "name": "defensive-ai-email-security",
+      "description": "Email authentication (SPF/DKIM/DMARC), mail flow rule audits and lookalike domain monitoring",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/email-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "email-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-endpoint-security",
+      "description": "EDR coverage gaps, exclusion review and hardening baseline drift",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/endpoint-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "endpoint-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-application-security",
+      "description": "Secret leaks, SAST and dependency triage, supply-chain compromise and web app incidents",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/application-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "application-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-ai-security",
+      "description": "LLM application incidents, shadow AI discovery and AI agent security review",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/ai-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "ai-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-ot-ics-security",
+      "description": "OT/ICS alert triage and IT/OT exposure review, safety first",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/ot-ics-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "ot-ics-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-vuln-intel",
+      "description": "Vulnerability prioritization (CVSS, EPSS, KEV), CTI-to-detection and threat actor profiles",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vuln-intel"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "vuln-intel"
+      ]
+    },
+    {
+      "name": "defensive-ai-threat-intel-ops",
+      "description": "IOC lifecycle, intelligence requirements and reporting, vulnerability threat watch",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/threat-intel-ops"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "threat-intel-ops"
+      ]
+    },
+    {
+      "name": "defensive-ai-attack-surface",
+      "description": "External attack surface, leaked credentials, certificate and domain hygiene",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/attack-surface"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "attack-surface"
+      ]
+    },
+    {
+      "name": "defensive-ai-purple-team",
+      "description": "Detection validation, adversary emulation plans and purple-team reporting",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/purple-team"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "purple-team"
+      ]
+    },
+    {
+      "name": "defensive-ai-governance-compliance",
+      "description": "Control evidence, policy review, risk register, breach notification assessment, tabletop exercises",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/governance-compliance"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "governance-compliance"
+      ]
+    },
+    {
+      "name": "defensive-ai-dashboards",
+      "description": "Dashboard design and dashboard-as-code (Sentinel, Splunk, Grafana, Kibana, offline HTML)",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/dashboards"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "dashboards"
+      ]
+    },
+    {
+      "name": "defensive-ai-automation",
+      "description": "SOAR playbook design, log source onboarding and building blue-team AI agents",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/automation"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "soc",
+        "security",
+        "automation"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-abnormal-security",
+      "description": "Abnormal Security (Abnormal AI): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/abnormal-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "abnormal-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-akamai",
+      "description": "Akamai: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/akamai"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "akamai"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-aqua-security",
+      "description": "Aqua Security: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/aqua-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "aqua-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-aws-security",
+      "description": "AWS security services: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/aws-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "aws-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-beyondtrust",
+      "description": "BeyondTrust integration pack (Password Safe / Privileged Remote Access / Identity Security Insights): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/beyondtrust"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "beyondtrust"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-bitdefender-gravityzone",
+      "description": "Bitdefender GravityZone: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/bitdefender-gravityzone"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "bitdefender-gravityzone"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-check-point",
+      "description": "Check Point: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/check-point"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "check-point"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-cisco-duo",
+      "description": "Cisco Duo: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/cisco-duo"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "cisco-duo"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-cisco-secure-endpoint",
+      "description": "Cisco Secure Endpoint (formerly AMP for Endpoints) and Cisco XDR integration: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/cisco-secure-endpoint"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "cisco-secure-endpoint"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-cisco-secure-firewall",
+      "description": "Cisco Secure Firewall + Cisco Umbrella: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/cisco-secure-firewall"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "cisco-secure-firewall"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-cloudflare",
+      "description": "Cloudflare: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/cloudflare"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "cloudflare"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-corelight-zeek",
+      "description": "Corelight / Zeek / Suricata: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/corelight-zeek"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "corelight-zeek"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-cortex-xsoar",
+      "description": "Cortex XSOAR: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/cortex-xsoar"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "cortex-xsoar"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-crowdstrike-falcon",
+      "description": "CrowdStrike Falcon: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/crowdstrike-falcon"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "crowdstrike-falcon"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-cyberark",
+      "description": "CyberArk integration pack (Privilege Cloud / PAM Self-Hosted / Identity): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/cyberark"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "cyberark"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-cybereason",
+      "description": "Cybereason Defense Platform: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/cybereason"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "cybereason"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-darktrace",
+      "description": "Darktrace ActiveAI Security Platform: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/darktrace"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "darktrace"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-datadog-cloud-siem",
+      "description": "Datadog Cloud SIEM: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/datadog-cloud-siem"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "datadog-cloud-siem"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-elastic-security",
+      "description": "Elastic Security: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/elastic-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "elastic-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-eset-protect",
+      "description": "ESET PROTECT / ESET Inspect: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/eset-protect"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "eset-protect"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-exabeam",
+      "description": "Exabeam integration pack (New-Scale / Fusion, LogRhythm SIEM): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/exabeam"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "exabeam"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-extrahop",
+      "description": "ExtraHop RevealX: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/extrahop"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "extrahop"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-f5",
+      "description": "F5 (BIG-IP Advanced WAF / ASM, AFM, Distributed Cloud WAAP): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/f5"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "f5"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-forcepoint",
+      "description": "Forcepoint (DLP / Data Security Cloud SSE): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/forcepoint"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "forcepoint"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-forticnapp",
+      "description": "Fortinet FortiCNAPP (formerly Lacework): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/forticnapp"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "forticnapp"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-fortinet-fortigate",
+      "description": "Fortinet FortiGate integration pack (FortiOS, FortiManager, FortiAnalyzer): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/fortinet-fortigate"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "fortinet-fortigate"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-google-secops",
+      "description": "Google Security Operations (SecOps): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/google-secops"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "google-secops"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-google-security-command-center",
+      "description": "Google Cloud Security Command Center: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/google-security-command-center"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "google-security-command-center"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-google-workspace",
+      "description": "Google Workspace: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/google-workspace"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "google-workspace"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-graylog",
+      "description": "Graylog: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/graylog"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "graylog"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-greynoise",
+      "description": "GreyNoise: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/greynoise"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "greynoise"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-ibm-qradar",
+      "description": "IBM QRadar SIEM: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/ibm-qradar"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "ibm-qradar"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-imperva",
+      "description": "Imperva (Thales): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/imperva"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "imperva"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-jira",
+      "description": "Jira Cloud (security incident and vulnerability tickets): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/jira"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "jira"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-kaspersky",
+      "description": "Kaspersky (KES / Security Center, KUMA SIEM, KATA / KEDR, Threat Intelligence): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/kaspersky"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "kaspersky"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-microsoft-defender-for-cloud",
+      "description": "Microsoft Defender for Cloud: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/microsoft-defender-for-cloud"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "microsoft-defender-for-cloud"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-microsoft-defender-xdr",
+      "description": "Microsoft Defender XDR: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/microsoft-defender-xdr"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "microsoft-defender-xdr"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-microsoft-entra-id",
+      "description": "Microsoft Entra ID: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/microsoft-entra-id"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "microsoft-entra-id"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-microsoft-purview",
+      "description": "Microsoft Purview: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/microsoft-purview"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "microsoft-purview"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-microsoft-sentinel",
+      "description": "Microsoft Sentinel: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/microsoft-sentinel"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "microsoft-sentinel"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-mimecast",
+      "description": "Mimecast Email Security (API 2.0): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/mimecast"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "mimecast"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-misp",
+      "description": "MISP: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/misp"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "misp"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-netskope",
+      "description": "Netskope One SSE (CASB, SWG, DLP, NPA): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/netskope"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "netskope"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-okta",
+      "description": "Okta Workforce Identity: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/okta"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "okta"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-opencti",
+      "description": "OpenCTI: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/opencti"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "opencti"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-orca-security",
+      "description": "Orca Security: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/orca-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "orca-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-osquery-fleet",
+      "description": "osquery + Fleet: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/osquery-fleet"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "osquery-fleet"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-palo-alto-cortex-xdr",
+      "description": "Palo Alto Networks Cortex XDR / XSIAM integration: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/palo-alto-cortex-xdr"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "palo-alto-cortex-xdr"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-palo-alto-ngfw",
+      "description": "Palo Alto Networks NGFW integration pack (PAN-OS, Panorama, Strata Cloud Manager): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/palo-alto-ngfw"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "palo-alto-ngfw"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-panther",
+      "description": "Panther: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/panther"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "panther"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-ping-identity",
+      "description": "Ping Identity integration pack (PingOne / PingFederate): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/ping-identity"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "ping-identity"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-prisma-cloud",
+      "description": "Palo Alto Networks Prisma Cloud / Cortex Cloud: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/prisma-cloud"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "prisma-cloud"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-proofpoint",
+      "description": "Proofpoint (TAP, TRAP, Isolation): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/proofpoint"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "proofpoint"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-qualys",
+      "description": "Qualys integration pack (VMDR, CSAM): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/qualys"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "qualys"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-rapid7-insightidr",
+      "description": "Rapid7 InsightIDR integration pack (SIEM / Incident Command): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/rapid7-insightidr"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "rapid7-insightidr"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-rapid7-insightvm",
+      "description": "Rapid7 InsightVM / Nexpose: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/rapid7-insightvm"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "rapid7-insightvm"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-recorded-future",
+      "description": "Recorded Future: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/recorded-future"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "recorded-future"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-sailpoint",
+      "description": "SailPoint Identity Security Cloud: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/sailpoint"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "sailpoint"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-securonix",
+      "description": "Securonix integration pack (Unified Defense SIEM / SNYPR): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/securonix"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "securonix"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-sentinelone",
+      "description": "SentinelOne Singularity integration: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/sentinelone"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "sentinelone"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-servicenow-secops",
+      "description": "ServiceNow SecOps: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/servicenow-secops"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "servicenow-secops"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-shodan-censys",
+      "description": "Shodan + Censys (external exposure intelligence): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/shodan-censys"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "shodan-censys"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-sophos-central",
+      "description": "Sophos Central (Intercept X EDR/XDR, Live Discover, XDR Data Lake, Cases): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/sophos-central"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "sophos-central"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-splunk",
+      "description": "Splunk: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/splunk"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "splunk"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-sumo-logic",
+      "description": "Sumo Logic (Log Analytics + Cloud SIEM): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/sumo-logic"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "sumo-logic"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-sysdig",
+      "description": "Sysdig Secure: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/sysdig"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "sysdig"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-tenable",
+      "description": "Tenable integration pack (Tenable Vulnerability Management, Tenable One, Nessus): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/tenable"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "tenable"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-tenable-cloud-security",
+      "description": "Tenable Cloud Security: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/tenable-cloud-security"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "tenable-cloud-security"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-thehive-cortex",
+      "description": "TheHive + Cortex: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/thehive-cortex"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "thehive-cortex"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-tines",
+      "description": "Tines: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/tines"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "tines"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-trellix",
+      "description": "Trellix integration pack (EDR, Helix / XDR, ePO): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/trellix"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "trellix"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-trend-vision-one",
+      "description": "Trend Vision One: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/trend-vision-one"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "trend-vision-one"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-urlscan-abuseipdb",
+      "description": "Free OSINT intel APIs: urlscan.io + AbuseIPDB + abuse.ch (URLhaus, MalwareBazaar, ThreatFox): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/urlscan-abuseipdb"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "urlscan-abuseipdb"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-vectra-ai",
+      "description": "Vectra AI Platform: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/vectra-ai"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "vectra-ai"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-velociraptor",
+      "description": "Velociraptor: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/velociraptor"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "velociraptor"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-virustotal",
+      "description": "VirusTotal / Google Threat Intelligence: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/virustotal"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "virustotal"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-vmware-carbon-black",
+      "description": "VMware Carbon Black Cloud integration: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/vmware-carbon-black"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "vmware-carbon-black"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-wazuh",
+      "description": "Wazuh: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/wazuh"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "wazuh"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-wiz",
+      "description": "Wiz: operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/wiz"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "wiz"
+      ]
+    },
+    {
+      "name": "defensive-ai-vendor-zscaler",
+      "description": "Zscaler (ZIA, ZPA, ZDX, Z-Insights): operating skill, queries and API helper for blue-team work",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/vendors/zscaler"
+      ],
+      "category": "security",
+      "keywords": [
+        "blue-team",
+        "security",
+        "vendor",
+        "zscaler"
+      ]
+    }
+  ]
+}

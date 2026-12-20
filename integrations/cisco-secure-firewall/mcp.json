@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "cisco-fmc": {
+      "command": "/abs/path/CiscoFMC-MCP-server-community/.venv/bin/python",
+      "args": ["-m", "sfw_mcp_fmc.server"],
+      "cwd": "/abs/path/CiscoFMC-MCP-server-community",
+      "env": {
+        "MCP_TRANSPORT": "stdio",
+        "FMC_BASE_URL": "${FMC_BASE_URL}",
+        "FMC_USERNAME": "${FMC_USERNAME}",
+        "FMC_PASSWORD": "${FMC_PASSWORD}",
+        "FMC_VERIFY_SSL": "true"
+      }
+    },
+    "fmc-rest": {
+      "command": "/abs/path/fmc-automation-mcp/mcp_servers/rest-api-mcp/.venv/bin/python",
+      "args": ["-m", "sfw_mcp_rest"],
+      "cwd": "/abs/path/fmc-automation-mcp/mcp_servers/rest-api-mcp",
+      "env": {
+        "MCP_TRANSPORT": "stdio",
+        "FMC_BASE_URL": "${FMC_BASE_URL}",
+        "FMC_USERNAME": "${FMC_USERNAME}",
+        "FMC_PASSWORD": "${FMC_PASSWORD}",
+        "FMC_VERIFY_SSL": "true",
+        "FMC_ALLOW_WRITES": "false"
+      }
+    },
+    "fmc-rest-response": {
+      "command": "/abs/path/fmc-automation-mcp/mcp_servers/rest-api-mcp/.venv/bin/python",
+      "args": ["-m", "sfw_mcp_rest"],
+      "cwd": "/abs/path/fmc-automation-mcp/mcp_servers/rest-api-mcp",
+      "env": {
+        "MCP_TRANSPORT": "stdio",
+        "FMC_BASE_URL": "${FMC_BASE_URL}",
+        "FMC_USERNAME": "${FMC_RESPONSE_USERNAME}",
+        "FMC_PASSWORD": "${FMC_RESPONSE_PASSWORD}",
+        "FMC_VERIFY_SSL": "true",
+        "FMC_ALLOW_WRITES": "true"
+      }
+    }
+  }
+}

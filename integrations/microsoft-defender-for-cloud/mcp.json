@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "azure": {
+      "command": "npx",
+      "args": ["-y", "@azure/mcp@latest", "server", "start",
+               "--namespace", "monitor", "--namespace", "role", "--namespace", "group",
+               "--read-only"],
+      "env": {
+        "AZURE_SUBSCRIPTION_ID": "${AZURE_SUBSCRIPTION_ID}",
+        "AZURE_TENANT_ID": "${AZURE_TENANT_ID}",
+        "AZURE_CLIENT_ID": "${AZURE_CLIENT_ID}",
+        "AZURE_CLIENT_SECRET": "${AZURE_CLIENT_SECRET}"
+      }
+    }
+  },
+  "_note": "Official Azure MCP Server (no Defender for Cloud namespace as of 2026-12). MDC alerts/assessments/secure score/ARG go through the API script. Remove AZURE_CLIENT_* to use az login instead."
+}
