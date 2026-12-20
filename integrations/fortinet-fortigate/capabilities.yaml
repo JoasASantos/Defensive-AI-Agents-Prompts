@@ -1,0 +1,37 @@
+# Fortinet FortiGate / FortiAnalyzer capability mapping.
+# MCP servers (community): "fortigate" = alpadalar/fortigate-mcp-server, "fortianalyzer" = rstierli/fortianalyzer-mcp.
+# Tool names copied from each server's README, checked: 2026-12. See README.md.
+# Script fallback: skills/vendors/fortinet-fortigate/scripts/fortinet_fortigate_api.py
+defaults:
+  siem_dialect: fortianalyzer-filter   # FAZ log view filter: srcip==10.0.0.1 and dstport==443 (not a SIEM dialect)
+  timezone_of_sources: device-local    # FortiOS/FAZ log date/time fields are device local time; eventtime is epoch
+  autonomy: assisted
+
+# --- Logs (FortiAnalyzer preferred; FortiGate local logs as fallback) ---
+siem.search:      { tool: [mcp__fortianalyzer__query_logs, mcp__fortianalyzer__fetch_more_logs], dialect: fortianalyzer-filter, script: "fortinet_fortigate_api.py faz-logs" }
+fw.traffic_logs:  { tool: mcp__fortianalyzer__query_logs, args: { logtype: traffic }, script: "fortinet_fortigate_api.py faz-logs --logtype traffic | fgt-logs --source memory --category traffic --subtype forward" }
+proxy.logs:       { tool: mcp__fortianalyzer__query_logs, args: { logtype: webfilter } }
+dns.logs:         { tool: mcp__fortianalyzer__query_logs, args: { logtype: dns } }
+siem.get_alert:   { tool: [mcp__fortianalyzer__get_alerts, mcp__fortianalyzer__get_alert_details, mcp__fortianalyzer__get_alert_logs, mcp__fortianalyzer__search_ips_logs], script: "fortinet_fortigate_api.py faz-alerts" }
+siem.update_alert: { tool: [mcp__fortianalyzer__acknowledge_alerts, mcp__fortianalyzer__add_alert_comment], tier: "R*" }
+case.search:      { tool: mcp__fortianalyzer__get_incidents, script: "fortinet_fortigate_api.py faz-incidents" }
+case.get:         mcp__fortianalyzer__get_incident
+case.update:      { tool: mcp__fortianalyzer__update_incident, tier: "R*" }
+ndr.pcap:         { tool: [mcp__fortianalyzer__list_available_pcaps, mcp__fortianalyzer__get_pcap_by_session] }
+ti.lookup:        { tool: mcp__fortianalyzer__get_indicator_enrichment, note: "FAZ SOAR licence; stored TI only" }
+
+# --- FortiGate configuration and state ---
+fw.get_rules:
+  tool: [mcp__fortigate__list_firewall_policies, mcp__fortigate__list_address_objects, mcp__fortigate__list_address_groups, mcp__fortigate__list_service_objects, mcp__fortigate__list_local_in_policies, mcp__fortigate__analyze_policy_hygiene]
+  script: "fortinet_fortigate_api.py policies"
+asset.lookup:     { tool: [mcp__fortigate__get_arp_table, mcp__fortigate__list_dhcp_leases, mcp__fortianalyzer__get_endpoints, mcp__fortianalyzer__get_endusers] }
+
+# --- Response (tier C, approval) ---
+fw.block_indicator:
+  tool: manual
+  api: "POST /api/v2/cmdb/firewall/address + PUT /api/v2/cmdb/firewall/addrgrp/<deny-group> (append member)"
+  script: "fortinet_fortigate_api.py block-ip --ip <ip> --group <deny-group> --execute --confirm <ip>"
+  tier: C
+fw.change_rule:   { tool: [mcp__fortigate__create_firewall_policy, mcp__fortigate__update_firewall_policy], tier: C, note: "server allow_writes must stay false; human change process" }
+
+preapproved_actions: []

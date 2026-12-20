@@ -1,0 +1,48 @@
+# Trellix (EDR, Helix/XDR, ePO) -> capability mapping (checked 2026-12)
+# No official Trellix MCP server known. Community servers (mcp-helix, FireEye-HX-On-Prem-MCP-Server) are NOT mapped
+# here: review, pin and enable them yourself (see README).
+# "api" = documented REST endpoint, e.g. via skills/vendors/trellix/scripts/trellix_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: mql            # Trellix Helix MQL (not in the contract's dialect list; query skills write MQL from references/queries.md)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- EDR (Trellix EDR cloud) ---
+edr.get_alert:         api     # GET /edr/v2/threats, /edr/v2/threats/{id}, /edr/v2/alerts  (script: threats, threat, alerts)
+edr.process_tree:      [api, manual]   # historical search + alert traceId/parentTraceId; console process graph
+edr.host_info:         api     # GET /edr/v2/threats/{id}/affectedhosts; ePO SaaS GET /epo/v2/devices (script: epo-devices)
+edr.search_telemetry:  api     # POST /edr/v2/searches/historical | /edr/v2/searches/realtime (script: hsearch, rts)
+edr.file_prevalence:   api     # RTS "Files sha256 equals ..." (script: rts)
+edr.collect_artifacts: manual  # console investigations / HX acquisitions
+edr.isolate_host:      api     # tier C: POST /edr/v2/remediation/threat action QuarantineHost (script: threat-remediate)
+edr.release_host:      api     # tier C: action UnquarantineHost
+edr.kill_process:      api     # tier C: action StopProcess, or /edr/v2/remediation/search killProcessByName
+edr.quarantine_file:   api     # tier C: action StopAndRemove, or /edr/v2/remediation/search removeFile
+edr.add_ioc_block:     manual  # tier C: TIE reputation / ENS Expert Rules in ePO
+edr.remediate_host:    manual  # tier D
+
+# --- SIEM (Trellix Helix) ---
+siem.search:       { tool: api, dialect: mql }   # GET /api/v1/search?query=  (script: helix-search)
+siem.get_alert:    api                            # GET /api/v3/alerts/{id}    (script: helix-alert)
+siem.update_alert: api                            # POST /api/v3/alerts/{id}/notes
+siem.list_rules:   api                            # GET /api/v1/rules
+siem.deploy_rule:  manual                         # tier C, via detection-engineering review
+
+# --- Assets ---
+asset.lookup: api        # ePO SaaS /epo/v2/devices, /epo/v2/groups; ePO on-prem /remote/system.find
+
+# --- Intel / vulns ---
+ti.lookup:     manual
+vuln.findings: manual
+
+# --- Cases (Helix) ---
+case.search: api
+case.get:    api
+
+# Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []
+#  - capability: edr.kill_process
+#    when: "verdict == true_positive and severity in [high, critical] and affected_hosts <= 3"
+#    notify: "#soc-incidents"

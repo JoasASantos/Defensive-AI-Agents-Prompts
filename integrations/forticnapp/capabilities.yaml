@@ -1,0 +1,48 @@
+# Fortinet FortiCNAPP (formerly Lacework) -> capability mapping (checked 2026-12)
+# MCP: community server svuillaume/forticnapp-mcp (https://github.com/svuillaume/forticnapp-mcp), server name "forticnapp",
+# run with ENABLE_MUTATION_TOOLS=false. Tool names copied from its README (default tag set).
+# No official Fortinet MCP server known as of 2026-12.
+# "api" = documented Lacework API 2.0 endpoint, e.g. via skills/vendors/forticnapp/scripts/forticnapp_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: lql            # Lacework Query Language (not in the contract's dialect list; queries in references/queries.md)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Alerts ---
+edr.get_alert:     [mcp__forticnapp__forticnapp_alerts_get, mcp__forticnapp__forticnapp_alerts_search, mcp__forticnapp__forticnapp_events_search]
+siem.get_alert:    [mcp__forticnapp__forticnapp_alerts_get, mcp__forticnapp__forticnapp_events_search]
+siem.update_alert: api        # POST /api/v2/Alerts/{alertId}/comment | /close (close is irreversible; confirm first)
+siem.search:       { tool: api, dialect: lql }   # POST /api/v2/Queries/execute (not exposed by the read-only MCP server)
+siem.list_rules:   [mcp__forticnapp__forticnapp_policies_list, mcp__forticnapp__forticnapp_policies_search]
+siem.deploy_rule:  api        # tier C: POST /api/v2/Queries + POST /api/v2/Policies, via detection-engineering review
+
+# --- Workload (agent) ---
+edr.host_info:        [mcp__forticnapp__forticnapp_entities_machines_search, mcp__forticnapp__forticnapp_entities_machine_details_search]
+edr.search_telemetry: [mcp__forticnapp__forticnapp_entities_processes_search, mcp__forticnapp__forticnapp_entities_command_lines_search, mcp__forticnapp__forticnapp_entities_files_search, api]
+edr.process_tree:     { tool: api, dialect: lql }   # LW_HE_PROCESSES by PID_HASH / PPID_HASH
+edr.file_prevalence:  [mcp__forticnapp__forticnapp_entities_new_file_hashes_search, mcp__forticnapp__forticnapp_entities_files_search]
+edr.isolate_host:     manual   # not supported by FortiCNAPP; use the EDR or cloud provider
+edr.kill_process:     manual
+edr.quarantine_file:  manual
+edr.add_ioc_block:    manual
+edr.remediate_host:   manual   # tier D
+
+# --- Cloud / CSPM / CIEM / K8s ---
+cloud.audit_logs:   [api]      # POST /api/v2/CloudActivities/search; LQL CloudTrailRawEvents / LW_ACT_GCP_ACTIVITY
+cloud.inventory:    [mcp__forticnapp__forticnapp_inventory_search, mcp__forticnapp__forticnapp_cloud_accounts_list]
+cloud.iam_policies: { tool: api, dialect: lql }   # LW_CE_IDENTITIES, LW_CE_ENTITLEMENTS
+cspm.findings:      [api, mcp__forticnapp__forticnapp_alerts_search]   # POST /api/v2/Configs/ComplianceEvaluations/search
+k8s.audit_logs:     { tool: api, dialect: lql }   # LW_ACT_K8S_AUDIT
+k8s.inventory:      [mcp__forticnapp__forticnapp_entities_k8s_pods_search, mcp__forticnapp__forticnapp_entities_containers_search, mcp__forticnapp__forticnapp_entities_images_search]
+cloud.disable_key:  manual     # tier C: cloud provider skill
+cloud.quarantine_resource: manual
+cloud.delete_resource: manual  # tier D
+
+# --- Vulnerabilities / assets ---
+vuln.findings: [mcp__forticnapp__forticnapp_vulnerabilities_hosts_search, mcp__forticnapp__forticnapp_vulnerabilities_containers_search]
+asset.lookup:  [mcp__forticnapp__forticnapp_inventory_search, mcp__forticnapp__forticnapp_entities_machines_search]
+
+# Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []

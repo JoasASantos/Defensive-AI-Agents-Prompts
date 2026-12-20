@@ -1,0 +1,28 @@
+# Imperva Cloud WAF -> capability mapping (Thales official MCP, beta read-only, checked 2026-12, commit aef1a70)
+# Server name assumed: "imperva" (ghcr.io/thalesgroup/imperva-cloud-waf-mcp-server).
+# Tool names copied from https://github.com/ThalesGroup/imperva-cloud-WAF-MCP-server (src/cwaf_external_mcp/server.py).
+# "api" = documented REST endpoint, e.g. skills/vendors/imperva/scripts/imperva_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  # WAF event logs are streamed to your SIEM; set siem_dialect to that SIEM's language.
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- WAF ---
+waf.rules:        [mcp__imperva__get_rules_of_account_tool, mcp__imperva__get_polices_of_account_by_filter_tool, api]   # api: sites/status, policies/v2
+waf.events:       api       # POST https://my.imperva.com/api/visits/v1 (security filter); Attack Analytics: hosted MCP, TODO-verify
+waf.block:        api       # tier C: POST /api/prov/v1/sites/configure/acl rule_id=api.acl.blacklisted_ips (script block-ip)
+waf.change_rule:  manual    # tier C: console or API via change management
+
+# --- Assets ---
+asset.lookup:     [mcp__imperva__get_sites_details_of_a_given_account_tool, mcp__imperva__get_domains_by_filters_tool]
+
+# --- SIEM (Imperva SIEM log integration lands in your SIEM) ---
+siem.search:      manual    # use your SIEM's integration and dialect
+
+# Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []
+#  - capability: waf.block
+#    when: "indicator.type == ipv4 and ti.verdict == malicious and site in [shop.example.com] and ttl <= 24h"
+#    notify: "#soc-incidents"

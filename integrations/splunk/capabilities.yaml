@@ -1,0 +1,47 @@
+# Splunk (Enterprise/Cloud, Enterprise Security, SOAR): capability -> tool mapping (checked 2026-12).
+# Server name "splunk" as in mcp.json; tool names from the official MCP Server for Splunk platform v2.2 docs.
+# "api:" entries use skills/vendors/splunk/scripts/splunk_api.py.
+# Full list of capabilities and action tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: spl
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:
+  tool: [mcp__splunk__splunk_run_query, mcp__splunk__splunk_submit_query, mcp__splunk__splunk_get_query_results]
+  dialect: spl
+  fallback: "api: splunk_api.py search"
+siem.get_alert:
+  tool: [mcp__splunk__es_get_finding, mcp__splunk__es_get_finding_fields, mcp__splunk__splunk_get_fired_alert_results]
+  fallback: "api: splunk_api.py notables"
+siem.update_alert: "api: splunk_api.py update-notable"     # R*, ess_analyst + edit_notable_events
+siem.list_rules:   [mcp__splunk__splunk_list_alerts, mcp__splunk__splunk_get_alert_details, mcp__splunk__splunk_find_silent_alerts]
+siem.deploy_rule:  manual   # tier C: savedsearches.conf / ES content management via CI
+
+# --- Case management (ES 8 investigations, SOAR containers) ---
+case.search:  [mcp__splunk__es_list_investigations, "api: splunk_api.py soar-containers"]
+case.get:     [mcp__splunk__es_get_investigation, mcp__splunk__es_get_investigation_findings, mcp__splunk__es_get_investigation_notes]
+case.comment: "api: splunk_api.py update-notable --comment"
+case.update:  "api: splunk_api.py update-notable"
+
+# --- Data domains via SPL over CIM data models ---
+idp.signin_logs:      { tool: mcp__splunk__splunk_run_query, datamodel: Authentication }
+edr.search_telemetry: { tool: mcp__splunk__splunk_run_query, datamodel: Endpoint }
+edr.process_tree:     { tool: mcp__splunk__splunk_run_query, datamodel: Endpoint.Processes }
+proxy.logs:           { tool: mcp__splunk__splunk_run_query, datamodel: Web }
+dns.logs:             { tool: mcp__splunk__splunk_run_query, datamodel: Network_Resolution }
+fw.traffic_logs:      { tool: mcp__splunk__splunk_run_query, datamodel: Network_Traffic }
+cloud.audit_logs:     { tool: mcp__splunk__splunk_run_query, datamodel: Change }
+asset.lookup:         { tool: mcp__splunk__splunk_run_query, lookup: asset_lookup_by_str }
+user.lookup:          { tool: mcp__splunk__splunk_run_query, lookup: identity_lookup_expanded }
+ti.lookup:            { tool: mcp__splunk__splunk_run_query, note: "ES threat intel lookups (ip_intel, file_intel...)" }
+
+# --- Response through Splunk SOAR playbooks (no MCP server known) ---
+edr.isolate_host:   "api: splunk_api.py soar-run-playbook"   # tier C
+idp.disable_user:   "api: splunk_api.py soar-run-playbook"   # tier C
+fw.block_indicator: "api: splunk_api.py soar-run-playbook"   # tier C
+email.purge:        "api: splunk_api.py soar-run-playbook"   # tier D
+
+preapproved_actions: []

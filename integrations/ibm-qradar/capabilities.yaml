@@ -1,0 +1,37 @@
+# IBM QRadar SIEM via the official IBM MCP server (https://github.com/IBM/qradar-mcp). Checked: 2026-12.
+# Tool names copied from the server source (tools/<group>/<tool>.py). Prefix as your client exposes them.
+
+defaults:
+  siem_dialect: aql
+  timezone_of_sources: UTC     # offense and event times are epoch ms (UTC)
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:
+  tool: [mcp__qradar__create_ariel_search, mcp__qradar__get_ariel_search_status, mcp__qradar__get_ariel_search_results]
+  dialect: aql
+siem.get_alert:    [mcp__qradar__get_offense, mcp__qradar__list_offenses, mcp__qradar__get_offense_notes, mcp__qradar__list_source_addresses, mcp__qradar__list_local_destination_addresses]
+siem.update_alert: [mcp__qradar__add_offense_note, mcp__qradar__assign_offense, mcp__qradar__set_offense_status]
+siem.list_rules:   [mcp__qradar__list_rules, mcp__qradar__get_rule, mcp__qradar__list_building_blocks]
+siem.deploy_rule:  manual          # no rule write tool; use the Rule Wizard
+
+# --- Assets / vulns ---
+asset.lookup:  [mcp__qradar__list_assets, mcp__qradar__list_asset_properties]
+vuln.findings: [mcp__qradar__list_vulnerabilities, mcp__qradar__list_qvm_assets]
+
+# --- Enrichment via QRadar services ---
+ti.lookup: [mcp__qradar__whois_lookup, mcp__qradar__get_whois_result, mcp__qradar__dns_lookup, mcp__qradar__get_dns_result, mcp__qradar__geolocate_ip]
+
+# --- Cases (QRadar forensics) ---
+case.search: mcp__qradar__list_cases
+case.get:    mcp__qradar__get_case
+
+# --- Blocking through reference sets consumed by rules / integrations (tier C) ---
+fw.block_indicator: mcp__qradar__add_to_reference_set
+edr.add_ioc_block:  mcp__qradar__add_to_reference_set
+
+# Not available from QRadar SIEM: EDR / IdP containment (use the EDR / IdP vendor packs or QRadar SOAR)
+edr.isolate_host: manual
+idp.disable_user: manual
+
+preapproved_actions: []

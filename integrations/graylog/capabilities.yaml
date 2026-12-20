@@ -1,0 +1,33 @@
+# Graylog: capability mapping (built-in MCP server at <graylog>/api/mcp, Graylog 7.0+, experimental)
+# Tool names: https://go2docs.graylog.org/current/setting_up_graylog/model_context_protocol__mcp__tools.htm (checked 2026-12)
+# Server name "graylog". Security-event, investigation and asset tools need Graylog Security.
+
+defaults:
+  siem_dialect: lucene        # Graylog search syntax (Lucene-like)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:
+  tool: [mcp__graylog__search_messages, mcp__graylog__aggregate_messages]
+  dialect: lucene
+siem.get_alert:    [mcp__graylog__describe_security_events, mcp__graylog__list_new_security_events]
+siem.update_alert: mcp__graylog__update_security_events
+siem.list_rules:   [mcp__graylog__get_mitre_threat_coverage, mcp__graylog__list_illuminate_content_packs]
+siem.deploy_rule:  manual
+
+# --- Cases ---
+case.search: mcp__graylog__list_investigations
+case.create: mcp__graylog__create_investigation
+case.update: mcp__graylog__update_investigation
+
+# --- Assets / vulnerabilities ---
+asset.lookup:  [mcp__graylog__list_assets, mcp__graylog__describe_asset]
+vuln.findings: mcp__graylog__list_vulnerabilities
+
+# --- Not provided by Graylog ---
+edr.isolate_host: manual
+idp.disable_user: manual
+fw.block_indicator: manual
+
+preapproved_actions: []

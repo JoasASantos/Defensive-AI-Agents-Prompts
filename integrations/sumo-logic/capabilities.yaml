@@ -1,0 +1,31 @@
+# Sumo Logic log analytics + Cloud SIEM via the official Sumo Logic MCP Server. Checked: 2026-12.
+# Docs: https://www.sumologic.com/help/docs/dojo-ai/mcp-server/ . Tool names copied from that page.
+# Prefix as your client exposes them (Claude Code: mcp__sumo-logic__<tool>).
+
+defaults:
+  siem_dialect: sumo           # Sumo Logic search query language (not in the core list; skills should write Sumo syntax)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:       { tool: mcp__sumo-logic__runLogSearch, dialect: sumo }
+siem.get_alert:    [mcp__sumo-logic__getInsight, mcp__sumo-logic__getInsights, mcp__sumo-logic__getAllInsights, mcp__sumo-logic__alertsReadById, mcp__sumo-logic__alertsSearch]
+siem.update_alert: [mcp__sumo-logic__updateInsightStatus, mcp__sumo-logic__updateInsightAssignee]
+siem.list_rules:   [mcp__sumo-logic__getRules, mcp__sumo-logic__getRule]
+siem.deploy_rule:  [mcp__sumo-logic__createThresholdRule, mcp__sumo-logic__createTemplatedMatchRule]   # tier C
+
+# --- Cases (Cloud SIEM Insights) ---
+case.search: mcp__sumo-logic__getInsights
+case.get:    mcp__sumo-logic__getInsight
+
+# --- Entities / assets (API only) ---
+asset.lookup: api            # GET /api/sec/v1/entities?q=... (scripts/sumo_logic_api.py entities)
+
+# --- Indirect blocking through Cloud SIEM match lists (API only, tier C) ---
+fw.block_indicator: api      # POST /api/sec/v1/match-lists/{id}/items, only if a rule/automation enforces it
+
+# Containment is not available in Sumo Logic SIEM (use EDR / IdP packs or Cloud SOAR)
+edr.isolate_host: manual
+idp.disable_user: manual
+
+preapproved_actions: []

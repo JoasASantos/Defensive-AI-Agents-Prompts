@@ -1,0 +1,19 @@
+# Tenable Cloud Security (Tenable Cloud Exposure, formerly Ermetic). MCP tool names are not published:
+# run /mcp or tools/list after connecting and replace TODO-verify. Checked: 2026-12. See README.md.
+defaults:
+  siem_dialect: graphql        # Tenable Cloud Security GraphQL API; not a SIEM dialect
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+cspm.findings:      { tool: TODO-verify, api: "GraphQL Findings", script: "skills/vendors/tenable-cloud-security/scripts/tenable_cloud_security_api.py findings" }
+cloud.inventory:    { tool: TODO-verify, api: "GraphQL Entities", script: "tenable_cloud_security_api.py entities" }
+cloud.iam_policies: { tool: TODO-verify, note: "CIEM via MCP or console; GraphQL object TODO-verify" }
+vuln.findings:      { tool: TODO-verify, api: "GraphQL VulnerabilityInstances", script: "tenable_cloud_security_api.py vulns" }
+k8s.inventory:      { tool: TODO-verify, api: "GraphQL Entities (Kubernetes types TODO-verify)" }
+siem.update_alert:  manual     # console finding status, R*
+
+cloud.disable_key:         manual   # do it in the provider pack
+cloud.quarantine_resource: manual
+cloud.delete_resource:     manual   # tier D
+
+preapproved_actions: []

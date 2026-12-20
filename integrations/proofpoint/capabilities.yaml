@@ -1,0 +1,30 @@
+# Proofpoint TAP / TRAP / Isolation: capability mapping (checked 2026-12)
+# MCP server: https://github.com/WYRE-AI/proofpoint-mcp (community). Server name assumed "proofpoint" in the client config.
+# API script: skills/vendors/proofpoint/scripts/proofpoint_api.py (TAP v2, read-only)
+
+defaults:
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Email (read) ---
+email.search:      [mcp__proofpoint__proofpoint_tap_get_messages_delivered, mcp__proofpoint__proofpoint_tap_get_messages_blocked, mcp__proofpoint__proofpoint_tap_get_all_threats]   # api: proofpoint_api.py siem --kind messages-delivered
+email.get_message: [mcp__proofpoint__proofpoint_smart_search_get_message, mcp__proofpoint__proofpoint_smart_search_get_headers]   # Essentials; TAP events hold a header subset
+proxy.logs:        [mcp__proofpoint__proofpoint_tap_get_clicks_permitted, mcp__proofpoint__proofpoint_tap_get_clicks_blocked]   # URL Defense clicks
+
+# --- Intel and context ---
+ti.reports:  [mcp__proofpoint__proofpoint_forensics_get_threat, mcp__proofpoint__proofpoint_forensics_get_campaign, mcp__proofpoint__proofpoint_threat_get_campaign]   # api: forensics, campaign
+ti.lookup:   [mcp__proofpoint__proofpoint_threat_get_by_id, mcp__proofpoint__proofpoint_url_decode]   # api: threat, decode-url
+user.lookup: [mcp__proofpoint__proofpoint_people_get_vap, mcp__proofpoint__proofpoint_people_get_top_clickers]   # attack index, not HR
+
+# --- Data protection (Essentials wrappers, TODO-verify per product) ---
+dlp.incidents: [mcp__proofpoint__proofpoint_dlp_list_incidents, mcp__proofpoint__proofpoint_dlp_get_incident]
+
+# --- Case management (TRAP) ---
+case.search: manual   # TRAP incidents API: TODO-verify (docs behind community login)
+case.get:    manual
+
+# --- Response (approval required) ---
+email.block_sender: manual   # tier C: PPS/PoD or Essentials sender block list; API TODO-verify
+email.purge:        manual   # tier D: TRAP auto-pull; mcp__proofpoint__proofpoint_forensics_pull_messages TODO-verify, keep denied
+
+preapproved_actions: []

@@ -1,0 +1,40 @@
+# Securonix Unified Defense SIEM / SNYPR -> capability mapping (no MCP server known, checked 2026-12)
+# "api" = REST call, e.g. via skills/vendors/securonix/scripts/securonix_api.py (read-only)
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: spotter          # Securonix Spotter search (index=activity AND field = "value" | STATS ...)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:       { tool: api, dialect: spotter }   # GET /spotter/index/search (index=activity)
+siem.get_alert:    api        # GET /incident/get?type=metaInfo ; violations: index=violation
+siem.update_alert: api        # R*: POST /incident/actions (actionName=comment | workflow action)
+siem.list_rules:   manual     # policy console
+siem.deploy_rule:  manual     # tier C
+
+# --- Case management (Securonix incidents) ---
+case.search:  api             # GET /incident/get?type=list&rangeType=opened|updated|closed
+case.get:     api             # GET /incident/get?type=metaInfo&incidentId=
+case.comment: api             # R*: POST /incident/actions actionName=comment
+case.update:  api             # R*: POST /incident/actions (check type=actions first)
+
+# --- Context ---
+asset.lookup:    { tool: api, dialect: spotter }    # index=asset (TODO-verify index name)
+user.lookup:     { tool: api, dialect: spotter }    # index=users (TODO-verify index name)
+idp.signin_logs: { tool: api, dialect: spotter }
+
+# --- Telemetry stored in the SIEM (search only) ---
+edr.search_telemetry: { tool: api, dialect: spotter }
+fw.traffic_logs:      { tool: api, dialect: spotter }
+proxy.logs:           { tool: api, dialect: spotter }
+dns.logs:             { tool: api, dialect: spotter }
+cloud.audit_logs:     { tool: api, dialect: spotter }
+
+# --- Not provided / console only ---
+ti.lookup:        manual
+edr.isolate_host: manual      # tier C: Securonix SOAR playbook or EDR pack
+idp.disable_user: manual      # tier C: SOAR playbook or IdP pack
+
+preapproved_actions: []

@@ -1,0 +1,24 @@
+# Okta Workforce Identity: capability mapping (checked 2026-12)
+# MCP server: https://github.com/okta/okta-mcp-server (official). Server name assumed "okta" in the client config.
+# API script: skills/vendors/okta/scripts/okta_api.py
+
+defaults:
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Identity (read) ---
+idp.signin_logs:     { tool: mcp__okta__get_logs, filter_hint: 'eventType eq "user.session.start"' }
+idp.audit_logs:      mcp__okta__get_logs
+idp.get_user:        [mcp__okta__get_user, mcp__okta__list_user_groups, mcp__okta__get_user_profile_attributes]
+idp.list_privileged: api            # okta_api.py admins  (GET /api/v1/iam/assignees/users)
+user.lookup:         mcp__okta__get_user
+cloud.audit_logs:    mcp__okta__get_logs
+
+# --- Identity (response, tier C: approval required) ---
+idp.revoke_sessions:   api          # okta_api.py revoke-sessions <userId> --execute --confirm <userId>
+idp.disable_user:      api          # okta_api.py suspend <userId> --execute --confirm <userId>
+idp.enable_user:       api          # okta_api.py unsuspend <userId> --execute --confirm <userId>
+idp.reset_credentials: api          # okta_api.py reset-factors <userId> --execute --confirm <userId>
+idp.remove_role:       mcp__okta__remove_user_from_group   # tier C; admin role removal via API
+
+preapproved_actions: []

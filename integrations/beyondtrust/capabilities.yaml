@@ -1,0 +1,38 @@
+# BeyondTrust (Password Safe / Privileged Remote Access / Identity Security Insights): capability mapping (checked 2026-12)
+# MCP: official Pathfinder MCP gateway https://mcp.beyondtrust.io/mcp (HTTP, read-only), server name "pathfinder".
+#      Only tool NAMESPACES are documented (password-safe___, pra___, insights___, ...). Exact tool names are
+#      TODO-verify: run /mcp or tools/list and replace the TODO-verify entries below.
+# API script: skills/vendors/beyondtrust/scripts/beyondtrust_api.py
+
+defaults:
+  siem_dialect: spl            # set to the SIEM that receives BeyondInsight / PRA syslog
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Identity / PAM (read) ---
+idp.list_privileged:
+  tool: TODO-verify            # mcp__pathfinder__password-safe___* / pra___* (list managed accounts, vault accounts)
+  api: "beyondtrust_api.py ps-accounts ; pra-vault-account-users <id>"
+idp.get_user:
+  tool: TODO-verify            # mcp__pathfinder__password-safe___* users
+  api: "beyondtrust_api.py ps-users --username <name>"
+idp.audit_logs:
+  tool: TODO-verify            # mcp__pathfinder__password-safe___* / pra___*
+  api: "beyondtrust_api.py ps-user-audits | ps-requests | ps-sessions | pra-sessions | pra-session <lsid> | pra-vault-activity"
+idp.signin_logs: manual        # BeyondInsight / PRA logons via SIEM; ps-users gives LastLoginDate only
+user.lookup:     api           # beyondtrust_api.py ps-users
+cspm.findings:
+  tool: TODO-verify            # mcp__pathfinder__insights___* (detections, recommendations)
+  api: "beyondtrust_api.py insights-detections | insights-identities"
+
+# --- Response (tier C: approval required; the MCP gateway is read-only) ---
+idp.revoke_sessions:   api     # ps-terminate-session <sessionId> | ps-terminate-requests <managedAccountId> | pra-terminate-session <lsid>  (--execute --confirm)
+idp.reset_credentials: api     # ps-rotate <managedAccountId> --execute --confirm <id>
+idp.disable_user:      manual  # BeyondInsight console (user quarantine / deactivate); REST endpoint TODO-verify
+idp.enable_user:       manual
+idp.remove_role:       manual  # remove user from Password Safe group / PRA group policy in the console
+
+# --- SIEM copy of BeyondInsight / PRA events ---
+siem.search: manual            # use the SIEM's own MCP; queries in skills/vendors/beyondtrust/references/queries.md
+
+preapproved_actions: []

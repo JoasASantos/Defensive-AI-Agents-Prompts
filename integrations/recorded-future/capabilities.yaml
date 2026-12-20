@@ -1,0 +1,32 @@
+# Recorded Future capability mapping. The official remote MCP server's tool names are listed only in
+# the RF Support Center (login). Run /mcp or tools/list and replace every TODO-verify. Checked 2026-12.
+defaults:
+  siem_dialect: kql            # RF is enrichment/intel; keep your SIEM dialect
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Enrichment (tier E: values are sent to Recorded Future) ---
+ti.lookup:
+  tool: TODO-verify            # entity lookup / risk score tools on mcp.recordedfuture.com
+  api: "GET /v2/{ip|domain|hash|url}/{id}; POST /soar/v3/enrichment (batch, up to 1000)"
+  script: "skills/vendors/recorded-future/scripts/recorded_future_api.py lookup|enrich"
+vuln.intel:
+  tool: TODO-verify
+  api: "GET /v2/vulnerability/{id}"
+  script: "recorded_future_api.py lookup vulnerability CVE-…"
+
+# --- Intel and alerts (tier R) ---
+ti.reports:
+  tool: TODO-verify            # threat actor profiles, analyst notes, ransomware metadata, graph crawl
+  api: "GET /alert/v3 (alerts), POST /playbook-alert/search (Playbook Alerts)"
+  script: "recorded_future_api.py alerts|playbook-alerts"
+user.lookup:
+  tool: TODO-verify
+  api: "POST /identity/credentials/search, POST /identity/detections (Identity Intelligence module)"
+  note: "Credential exposure, not HR data; ask before searching individual mailboxes (privacy)"
+
+# --- Write tools on the server: watch lists, analyst notes. Not contract capabilities; gate them. ---
+# Lists API: POST /list/{listId}/entity/add | /entity/remove  -> watch list change (R*) unless the list feeds blocking (C)
+fw.block_indicator: manual    # RF risk lists feed firewalls via their own integrations; change those in the control
+
+preapproved_actions: []

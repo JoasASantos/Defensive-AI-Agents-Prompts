@@ -1,0 +1,28 @@
+# Qualys (VMDR, CSAM) capability mapping. Checked: 2026-12.
+# No official Qualys MCP server known; default to the bundled read-only API script.
+defaults:
+  # No SIEM dialect: Qualys VM/PA API uses URL parameters; CSAM uses QQL-style filters (TODO-verify per API).
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+vuln.findings:
+  tool: api
+  api: "GET/POST /api/<ver>/fo/asset/host/vm/detection/?action=list"
+  script: "skills/vendors/qualys/scripts/qualys_api.py detections"
+vuln.intel:
+  tool: api
+  api: "/api/<ver>/fo/knowledge_base/vuln/?action=list&ids=<QIDs>"
+  script: "qualys_api.py kb --qids 12345"
+asset.lookup:
+  tool: api
+  api: "/api/<ver>/fo/asset/host/?action=list ; POST <gateway>/rest/2.0/search/am/asset"
+  script: "qualys_api.py hosts --ips 10.0.0.5 | qualys_api.py csam"
+cloud.inventory: { tool: api, api: "CSAM asset search", note: "partial" }
+
+# If you deploy the community rijul170 server (review first), map e.g.:
+# vuln.findings: mcp__qualys__list_host_detections
+# asset.lookup:  mcp__qualys__list_hosts
+# vuln.intel:    mcp__qualys__list_knowledgebase
+# Gate: mcp__qualys__launch_scan (deny by default)
+
+preapproved_actions: []

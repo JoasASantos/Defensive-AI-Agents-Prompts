@@ -1,0 +1,30 @@
+# Cisco Duo -> capability mapping (checked 2026-12)
+# Community MCP server "duo" = https://github.com/MSPbotsAIFramework/duo-mcp (review + pin before use).
+# Tool names copied from its README. It has no auth-log / trust-monitor tool: those use "api".
+# "api" = Duo Admin API, e.g. via skills/vendors/cisco-duo/scripts/cisco_duo_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  timezone_of_sources: UTC
+  autonomy: assisted
+  # no siem_dialect: Duo has no query language; filters are API parameters (see references/queries.md)
+
+# --- Identity / MFA ---
+idp.signin_logs:     api      # GET /admin/v2/logs/authentication (mintime/maxtime ms, next_offset)
+idp.audit_logs:      [mcp__duo__duo_logs_administrator_logs, api]   # api: GET /admin/v2/logs/activity
+idp.get_user:        [mcp__duo__duo_users_retrieve_users, mcp__duo__duo_users_retrieve_user_by_id, mcp__duo__duo_users_retrieve_phones_by_user_id, api]
+idp.list_privileged: mcp__duo__duo_administrators_retrieve_administrators   # Duo console admins only
+siem.get_alert:      api      # Trust Monitor: GET /admin/v1/trust_monitor/events
+asset.lookup:        api      # GET /admin/v1/endpoints (device posture)
+
+# --- Response (tier C) ---
+idp.disable_user:      api    # tier C: POST /admin/v1/users/{id} status="locked out" (or "disabled" for non-synced users)
+idp.enable_user:       api    # tier C: POST /admin/v1/users/{id} status="active"
+idp.reset_credentials: api    # tier C: DELETE /admin/v1/users/{id}/phones/{phone_id}; DELETE /admin/v1/bypass_codes/{id}
+idp.revoke_sessions:   manual # tier C: no Admin API endpoint confirmed; revoke at IdP / Duo SSO
+# MCP write tools (duo_users_modify_user, duo_users_create_bypass_codes_for_user, ...) are intentionally NOT mapped.
+
+preapproved_actions: []
+#  - capability: idp.disable_user
+#    when: "verdict == true_positive and evidence includes user_marked_fraud and user.privileged == false"
+#    notify: "#soc-identity"

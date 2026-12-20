@@ -1,0 +1,42 @@
+# Kaspersky: capability mapping (checked 2026-12)
+# MCP servers: kaspersky-opentip (official, github.com/KasperskyLab/threat-intelligence/tree/master/opentip-mcp)
+#              ksc (community, github.com/m7mdcc/ksc-mcp) - optional
+# API script: skills/vendors/kaspersky/scripts/kaspersky_api.py (KUMA, KSC Open API, KATA/KEDR, TIP, OpenTIP)
+
+defaults:
+  siem_dialect: sql          # KUMA event search is SQL over table "events" (LIMIT <= 1000)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Intel ---
+ti.lookup:
+  - mcp__kaspersky-opentip__search_hash
+  - mcp__kaspersky-opentip__search_ip
+  - mcp__kaspersky-opentip__search_domain
+  - mcp__kaspersky-opentip__search_url
+  - api                       # kaspersky_api.py tip hash|ip|domain|url <value>  (commercial TIP)
+sandbox.submit: [mcp__kaspersky-opentip__analyze_file, mcp__kaspersky-opentip__get_full_analysis_result]   # tier E: ask first
+
+# --- SIEM (KUMA) ---
+siem.search:       { tool: api, dialect: sql, note: "kaspersky_api.py kuma-events \"SELECT ... FROM events ... LIMIT 1000\" --since 24h" }
+siem.get_alert:    api        # kaspersky_api.py kuma-alert <id>
+siem.update_alert: api        # kaspersky_api.py kuma-close-alert <id> --reason responded --execute --confirm <id>  (R*)
+
+# --- Endpoint (KSC / KES) ---
+asset.lookup:   [mcp__ksc__ksc_list_hosts, api]       # api: kaspersky_api.py ksc-hosts / kuma-assets
+edr.host_info:  [mcp__ksc__ksc_get_host_details, api] # api: kaspersky_api.py ksc-host <KSC host id>
+edr.get_alert:  api            # kaspersky_api.py kata-detects (KATA/KEDR) or ksc-host-events <id> (KSC)
+edr.search_telemetry: manual   # KATA/KEDR Expert Threat Hunting; or KUMA if EDR telemetry is forwarded
+edr.process_tree:     manual   # KEDR/KATA incident card / root-cause graph
+edr.file_prevalence:  manual   # KATA Threat Hunting by hash; or KUMA SQL if forwarded
+vuln.findings:        manual   # KSC VapmControlApi (TODO-verify)
+
+# --- Response (tier C: approval required) ---
+edr.isolate_host:  api         # kaspersky_api.py kata-isolate <sensor_id> --execute --confirm <sensor_id>; or KSC isolation task (mcp__ksc__ksc_run_task, vetted task only)
+edr.release_host:  api         # kaspersky_api.py kata-release <sensor_id> --execute --confirm <sensor_id>
+edr.add_ioc_block: api         # KATA response_api prevention rule (curl in references/api.md) / KES policy
+edr.kill_process:  manual
+edr.quarantine_file: manual
+edr.remediate_host: manual     # tier D
+
+preapproved_actions: []

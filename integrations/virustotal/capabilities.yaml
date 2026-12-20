@@ -1,0 +1,48 @@
+# VirusTotal / Google Threat Intelligence capability mapping. Tool names copied from
+# github.com/google/mcp-security/tree/main/server/gti (gti) and virustotal.readme.io/docs/vtai-overview (virustotal = VTAI),
+# checked 2026-12. Re-check with /mcp or tools/list after upgrades. Shares the `gti` server with integrations/google-secops.
+defaults:
+  siem_dialect: kql            # VT is enrichment only; keep your SIEM's dialect
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Enrichment (tier E: values leave your network; ask first for non-public indicators) ---
+ti.lookup:
+  - mcp__gti__get_file_report
+  - mcp__gti__get_domain_report
+  - mcp__gti__get_ip_address_report
+  - mcp__gti__get_url_report
+  - mcp__gti__get_entities_related_to_a_file      # contacted domains/IPs, dropped files, parents
+  - mcp__gti__get_entities_related_to_a_domain
+  - mcp__gti__get_entities_related_to_an_ip_address
+  - mcp__gti__search_iocs                          # VT Intelligence query syntax (premium)
+  - mcp__virustotal__get_file_report               # VTAI fallback (no VT licence)
+  - mcp__virustotal__get_domain_report
+  - mcp__virustotal__get_ip_report
+  - mcp__virustotal__get_url_report
+  # API fallback: skills/vendors/virustotal/scripts/virustotal_api.py file|domain|ip|url|related|search
+edr.file_prevalence: mcp__gti__get_file_report     # global prevalence only (times_submitted, unique_sources)
+vuln.intel: mcp__gti__search_vulnerabilities
+
+# --- Intel (tier R) ---
+ti.reports:
+  - mcp__gti__search_threat_actors
+  - mcp__gti__search_campaigns
+  - mcp__gti__search_malware_families
+  - mcp__gti__search_threat_reports
+  - mcp__gti__get_collection_report
+  - mcp__gti__get_collection_timeline_events
+  - mcp__gti__get_threat_profile
+  - mcp__gti__get_file_behavior_summary            # sandbox results for a known hash (read)
+
+# --- Uploads (tier E but shared with the VT community: ALWAYS ask; disabled unless GTI_ALLOWED_UPLOAD_DIR is set) ---
+sandbox.submit:
+  - mcp__gti__analyse_file
+  - mcp__virustotal__submit_file
+  - mcp__virustotal__submit_url                    # listed in the GitHub README, TODO-verify in your build
+
+# VT cannot block anything; route blocks to the control packs.
+fw.block_indicator: manual
+edr.add_ioc_block: manual
+
+preapproved_actions: []

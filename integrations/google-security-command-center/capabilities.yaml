@@ -1,0 +1,31 @@
+# capabilities.yaml: Google Cloud Security Command Center + Cloud Asset Inventory + Cloud Audit Logs
+# MCP: remote SCC "investigate" toolset (server name "scc") and/or local scc-mcp (server name "scc-local").
+# Tool names copied from Google docs / google/mcp-security (checked 2026-12). Prefix = mcp__<server-name>__<tool>.
+# "api" entries use skills/vendors/google-security-command-center/scripts/google_security_command_center_api.py
+
+defaults:
+  siem_dialect: sql          # BigQuery SQL over exported findings/logs; SCC filters (AIP-160) and Logging query language are in references/queries.md
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Posture / findings ---
+cspm.findings:   [mcp__scc__list_findings, mcp__scc__group_findings, mcp__scc-local__search_findings, mcp__scc-local__search_findings_by_compliance]
+vuln.findings:   [mcp__scc-local__top_vulnerability_findings, mcp__scc__list_findings]
+siem.get_alert:  [mcp__scc-local__get_finding_details, mcp__scc__list_findings]
+siem.update_alert: mcp__scc-local__set_finding_mute     # R*; mute can hide active threats, require approval in automation
+
+# --- Inventory / IAM / logs (no MCP tool known) ---
+cloud.inventory:    { tool: api, call: "google_security_command_center_api.py assets --scope organizations/<id> --query <q>" }
+asset.lookup:       { tool: api, call: "google_security_command_center_api.py assets ..." }
+cloud.iam_policies: { tool: api, call: "google_security_command_center_api.py iam --scope organizations/<id> --query <q>" }
+cloud.audit_logs:   { tool: api, call: "google_security_command_center_api.py logs --resource projects/<p> --filter <logging filter>" }
+k8s.inventory:      { tool: api, call: "assets --asset-type container.googleapis.com/Cluster" }
+k8s.audit_logs:     { tool: api, call: "logs --filter 'resource.type=\"k8s_cluster\"'" }
+
+# --- Response (outside SCC) ---
+cloud.snapshot:            manual   # R*: compute disks.createSnapshot, see references/api.md
+cloud.disable_key:         manual   # C: iam serviceAccounts.keys.disable
+cloud.quarantine_resource: manual   # C: deny firewall rule by network tag / instance stop
+cloud.delete_resource:     manual   # D
+
+preapproved_actions: []

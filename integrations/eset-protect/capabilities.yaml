@@ -1,0 +1,41 @@
+# ESET PROTECT / ESET Inspect -> capability mapping (community MCP server Fenrindale/eset-protect-mcp, registered as "eset").
+# Tool names copied from https://github.com/Fenrindale/eset-protect-mcp README (checked 2026-12).
+# If you run maciekaz/eset-mcp instead, replace names with its tools catalog (eset://config/tools-catalog).
+# API fallback: skills/vendors/eset-protect/scripts/eset_protect_api.py
+
+defaults:
+  siem_dialect: manual        # ESET has no hunting query language over the API; see references/queries.md
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- EDR / XDR ---
+edr.get_alert:        [mcp__eset__list_detections_v2, mcp__eset__get_detection, mcp__eset__get_detection_group]
+edr.host_info:        [mcp__eset__get_device, mcp__eset__list_devices]
+edr.process_tree:     manual      # ESET Inspect console, detection -> process tree
+edr.search_telemetry: manual      # ESET Inspect console search; not in ESET Connect
+edr.file_prevalence:  [mcp__eset__search_executables, mcp__eset__get_executable]
+edr.collect_artifacts: manual
+edr.isolate_host:     { tool: mcp__eset__create_device_task, action: StartNetworkIsolation }   # tier C
+edr.release_host:     { tool: mcp__eset__create_device_task, action: EndNetworkIsolation }     # tier C
+edr.kill_process:     { tool: mcp__eset__create_device_task, action: KillProcessByPid }        # tier C, params TODO-verify
+edr.add_ioc_block:    mcp__eset__block_executable                                                # tier C
+edr.quarantine_file:  manual
+edr.remediate_host:   { tool: mcp__eset__create_device_task, action: RunCommand }              # tier D
+
+# --- Incidents / cases ---
+siem.get_alert:    mcp__eset__get_incident
+siem.update_alert: [mcp__eset__update_incident, mcp__eset__close_incident, mcp__eset__resolve_detection]
+siem.list_rules:   [mcp__eset__list_edr_rules, mcp__eset__list_edr_rule_exclusions]
+siem.deploy_rule:  [mcp__eset__create_edr_rule, mcp__eset__update_edr_rule_definition]          # tier C
+case.search:       mcp__eset__list_incidents
+case.get:          mcp__eset__get_incident
+case.comment:      mcp__eset__create_incident_comment
+
+# --- Network ---
+fw.block_indicator: [mcp__eset__update_ip_set, mcp__eset__update_web_address_rule_domains]      # tier C
+
+# --- Assets / vulnerabilities ---
+asset.lookup:  [mcp__eset__get_device, mcp__eset__list_installed_applications]
+vuln.findings: [mcp__eset__list_device_vulnerabilities, mcp__eset__list_vulnerable_devices]
+
+preapproved_actions: []

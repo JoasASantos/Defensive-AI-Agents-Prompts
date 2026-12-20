@@ -1,0 +1,44 @@
+# Palo Alto Networks Cortex XDR / XSIAM -> capability mapping (checked 2026-12)
+# MCP server name assumed: "cortex" = official Cortex MCP Server (open beta, downloaded from the console).
+# Built-in tool names copied from the vendor doc "Use the Cortex MCP Server":
+#   get_assets, get_assets_by_id, get_cases, get_issues, get_assessment_profile_results, get_filtered_endpoints
+# The built-in tools are read-only. "api" = documented REST endpoint, e.g. via
+#   skills/vendors/palo-alto-cortex-xdr/scripts/palo_alto_cortex_xdr_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: xql            # Cortex XQL (not in the contract's dialect list; skills fall back to references/queries.md)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM / data lake (XQL) ---
+siem.search:       { tool: api, dialect: xql }      # POST /public_api/v1/xql/start_xql_query + get_query_results
+siem.get_alert:    [mcp__cortex__get_issues, api]   # api: POST /public_api/v1/alerts/get_alerts
+siem.update_alert: api                              # POST /public_api/v1/alerts/update_alerts (R*)
+
+# --- Cases (incidents) ---
+case.search:  [mcp__cortex__get_cases, api]         # api: POST /public_api/v1/incidents/get_incidents
+case.get:     [mcp__cortex__get_cases, api]         # api: POST /public_api/v1/incidents/get_incident_extra_data (10/min)
+case.update:  api                                   # POST /public_api/v1/incidents/update_incident (R*)
+case.comment: api                                   # update_incident with a comment (R*)
+
+# --- EDR / XDR ---
+edr.get_alert:         [mcp__cortex__get_issues, api]
+edr.host_info:         [mcp__cortex__get_filtered_endpoints, mcp__cortex__get_assets_by_id, api]   # api: endpoints/get_endpoint
+edr.search_telemetry:  { tool: api, dialect: xql }  # dataset = xdr_data
+edr.process_tree:      { tool: api, dialect: xql }  # causality_actor_* / actor_* / action_* fields
+edr.file_prevalence:   { tool: api, dialect: xql }
+edr.collect_artifacts: api                          # endpoints/file_retrieval, triage_endpoint (log action IDs)
+edr.isolate_host:      api                          # tier C: POST /public_api/v1/endpoints/isolate
+edr.release_host:      api                          # tier C: POST /public_api/v1/endpoints/unisolate
+edr.quarantine_file:   api                          # tier C: POST /public_api/v1/endpoints/quarantine (rollback: endpoints/restore)
+edr.add_ioc_block:     api                          # tier C: hash_exceptions/blocklist, indicators/insert_jsons
+edr.kill_process:      manual                       # tier C: Live Terminal (or run_script, TODO-verify)
+edr.remediate_host:    manual                       # tier D
+
+# --- Assets / posture ---
+asset.lookup:  [mcp__cortex__get_assets, mcp__cortex__get_assets_by_id]
+cspm.findings: mcp__cortex__get_assessment_profile_results   # compliance assessment results only
+
+# Tier C actions allowed WITHOUT asking. Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []

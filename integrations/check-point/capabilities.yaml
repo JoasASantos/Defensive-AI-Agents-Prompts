@@ -1,0 +1,41 @@
+# Check Point -> capability mapping (official CheckPointSW/mcp-servers, checked 2026-12, commit 29e3595)
+# Server names assumed: chkp-mgmt (@chkp/quantum-management-mcp), chkp-logs (@chkp/management-logs-mcp),
+# chkp-tp (@chkp/threat-prevention-mcp), chkp-reputation (@chkp/reputation-service-mcp),
+# chkp-te (@chkp/threat-emulation-mcp), chkp-email (@chkp/harmony-email-mcp).
+# Tool names copied from packages/<pkg>/src (server.tool / registerTool calls).
+# "api" = Management Web API, e.g. skills/vendors/check-point/scripts/check_point_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  # No contract dialect fits Check Point log filters (blade:Firewall AND action:Drop); queries come from
+  # skills/vendors/check-point/references/queries.md
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Firewall ---
+fw.get_rules:       [mcp__chkp-mgmt__show_access_rulebase, mcp__chkp-mgmt__show_access_rule, mcp__chkp-mgmt__show_nat_rulebase, mcp__chkp-mgmt__simulate_packet]
+fw.traffic_logs:    [mcp__chkp-logs__run_logs_query, mcp__chkp-logs__get_next_query_page]
+fw.block_indicator: api      # tier C: add-host + set-group (block group) + publish + install-policy; script block-ip
+fw.change_rule:     manual   # tier C: set-access-rule + publish + install-policy, via change management
+
+# --- Logs as SIEM-like search ---
+siem.search:  mcp__chkp-logs__run_logs_query
+proxy.logs:   mcp__chkp-logs__run_logs_query     # blade:"URL Filtering"
+dns.logs:     mcp__chkp-logs__run_logs_query     # Anti-Bot / DNS Security blades
+
+# --- Assets, intel, sandbox ---
+asset.lookup:   [mcp__chkp-mgmt__show_hosts, mcp__chkp-mgmt__management__show_objects, mcp__chkp-mgmt__where_used]
+ti.lookup:      [mcp__chkp-reputation__reputation_ip, mcp__chkp-reputation__reputation_url, mcp__chkp-reputation__reputation_file]
+sandbox.submit: mcp__chkp-te__upload_file        # tier E: ask first for non-public files
+vuln.intel:     mcp__chkp-tp__check_cve_protection
+
+# --- Harmony Email & Collaboration ---
+email.search:      [mcp__chkp-email__query_events, mcp__chkp-email__query_entities]
+email.get_message: [mcp__chkp-email__get_entity, mcp__chkp-email__read_email_headers, mcp__chkp-email__read_email_body]
+email.purge:       mcp__chkp-email__action_quarantine   # tier D: dry run then confirm; rollback action_restore
+
+# Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []
+#  - capability: fw.block_indicator
+#    when: "indicator.type == ipv4 and ti.verdict == malicious and not internal and block_group == AI_Blocklist"
+#    notify: "#soc-incidents"

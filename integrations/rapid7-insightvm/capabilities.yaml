@@ -1,0 +1,27 @@
+# Rapid7 InsightVM / Nexpose capability mapping. Checked: 2026-12.
+# MCP tool names from https://github.com/rapid7/rapid7-bulk-export-mcp (server registered as "rapid7-bulk-export").
+defaults:
+  # Bulk Export MCP answers in SQL (DuckDB over Parquet); v4 API uses its own criteria strings.
+  siem_dialect: sql
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+vuln.findings:
+  tool: [mcp__rapid7-bulk-export__query_rapid7, mcp__rapid7-bulk-export__get_rapid7_schema]
+  prerequisite: [mcp__rapid7-bulk-export__start_rapid7_export, mcp__rapid7-bulk-export__check_rapid7_export_status, mcp__rapid7-bulk-export__download_rapid7_export, mcp__rapid7-bulk-export__load_rapid7_parquet]
+  api: "POST https://{region}.api.insight.rapid7.com/vm/v4/integration/assets ; GET /api/3/assets/{id}/vulnerabilities (console)"
+  script: "skills/vendors/rapid7-insightvm/scripts/rapid7_insightvm_api.py assets --vuln-criteria \"severity IN ['Critical']\""
+vuln.intel:
+  tool: api
+  api: "POST /vm/v4/integration/vulnerabilities ; GET /api/3/vulnerabilities/{id}"
+  script: "rapid7_insightvm_api.py vulns --criteria \"cvss_score >= 9\""
+asset.lookup:
+  tool: api
+  api: "GET /vm/v4/integration/assets/{id} ; POST /api/3/assets/search (console)"
+  script: "rapid7_insightvm_api.py asset <id> | rapid7_insightvm_api.py console-search --ip 10.0.0.5"
+
+# Gated / not in the contract: scans (v4 /scan, v3 /sites/{id}/scans), tags, vulnerability exceptions.
+# Tier D: DELETE /api/3/assets/{id} -> deny.
+# Local-only store changes (ask): mcp__rapid7-bulk-export__purge_rapid7_data, mcp__rapid7-bulk-export__compact_rapid7_database
+
+preapproved_actions: []

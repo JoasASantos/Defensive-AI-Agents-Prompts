@@ -1,0 +1,38 @@
+# VMware Carbon Black Cloud -> capability mapping (checked 2026-12)
+# No MCP server known. "api" = documented REST endpoint, callable via
+#   python3 skills/vendors/vmware-carbon-black/scripts/vmware_carbon_black_api.py <subcommand>
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: lucene         # CBC search syntax is Lucene-like (field:value, AND/OR/NOT, wildcards)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Alerts ---
+edr.get_alert:     api   # POST /api/alerts/v7/orgs/{org_key}/alerts/_search ; GET .../alerts/{id}   (script: alerts, alert)
+siem.get_alert:    api   # same as edr.get_alert
+siem.update_alert: api   # R*: POST /appservices/v6/orgs/{org_key}/threat/{threat_id}/workflow (state DISMISSED|OPEN)
+
+# --- EDR telemetry (Enterprise EDR) ---
+edr.search_telemetry: { tool: api, dialect: lucene }   # processes/search_jobs (script: processes)
+edr.process_tree:     api                              # processes/summary_jobs ?format=tree (script: tree)
+edr.file_prevalence:  { tool: api, dialect: lucene }   # process search process_hash:<sha256>, count device_id (script: prevalence)
+edr.collect_artifacts: api                             # Live Response session: get file / process list / memdump (separate key)
+
+# --- Devices ---
+edr.host_info: api       # POST /appservices/v6/orgs/{org_key}/devices/_search ; GET .../devices/{id} (script: devices, device)
+asset.lookup:  api       # device record only (owner = last logged-in user); not a CMDB
+
+# --- Response (tier C/D) ---
+edr.isolate_host:  api     # tier C: POST .../device_actions {"action_type":"QUARANTINE","options":{"toggle":"ON"}} (script: quarantine --on)
+edr.release_host:  api     # tier C: same with toggle OFF (script: quarantine --off)
+edr.add_ioc_block: api     # tier C: POST .../reputations/overrides BLACK_LIST SHA256 (script: ban-hash); rollback DELETE .../overrides/{id}
+edr.kill_process:  api     # tier C: Live Response "kill" command (no script subcommand; manual or SDK)
+edr.quarantine_file: manual  # tier C: no confirmed single-file quarantine call; Live Response "delete file" is tier D
+edr.remediate_host: manual   # tier D
+
+# --- Rules ---
+siem.list_rules: manual    # watchlists API TODO-verify; console: Enforce -> Watchlists
+
+# Tier C actions allowed WITHOUT asking. Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []

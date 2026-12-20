@@ -1,0 +1,29 @@
+# Cloudflare: capability mapping (checked 2026-12)
+# MCP servers (official): https://github.com/cloudflare/mcp-server-cloudflare, API server https://github.com/cloudflare/mcp
+# Server names assumed in the client config: "cloudflare-api", "cloudflare-casb".
+# API script: skills/vendors/cloudflare/scripts/cloudflare_api.py
+
+defaults:
+  siem_dialect: kql            # Cloudflare is not a SIEM: set this to the SIEM that receives Logpush data
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- WAF / edge (read) ---
+waf.events:   { tool: mcp__cloudflare-api__execute, hint: "GraphQL firewallEventsAdaptive; or cloudflare_api.py waf-events" }
+waf.rules:    { tool: mcp__cloudflare-api__execute, hint: "GET /zones/{zone_id}/rulesets; or cloudflare_api.py rulesets" }
+fw.get_rules: { tool: mcp__cloudflare-api__execute, hint: "GET /accounts/{account_id}/gateway/rules" }
+cloud.inventory:  api          # cloudflare_api.py zones | dns-records <zone_id>
+cloud.audit_logs: api          # cloudflare_api.py audit-logs --since 24h
+idp.signin_logs:  api          # cloudflare_api.py access-logs --since 24h (Cloudflare Access logins)
+cspm.findings:    { tool: mcp__cloudflare-casb__TODO-verify, fallback: manual }
+dns.logs:   manual             # Gateway DNS logs via Logpush -> SIEM
+proxy.logs: manual             # Gateway HTTP logs via Logpush -> SIEM
+ti.lookup:  { tool: mcp__cloudflare-api__execute, hint: "Radar endpoints, TODO-verify" }
+
+# --- Response (tier C: approval required) ---
+waf.block:           api       # cloudflare_api.py block-ip <ip> --list-id <id> --execute --confirm <ip>
+fw.block_indicator:  api       # same, or Gateway policy (manual)
+waf.change_rule:     manual    # dashboard or reviewed IaC (Terraform) change
+idp.revoke_sessions: api       # cloudflare_api.py revoke-access-user <email> --execute --confirm <email>
+
+preapproved_actions: []

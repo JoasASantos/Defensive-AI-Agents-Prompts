@@ -1,0 +1,37 @@
+# capabilities.yaml fragment: Free OSINT intel APIs (urlscan.io, AbuseIPDB, abuse.ch URLhaus/MalwareBazaar/ThreatFox).
+# Server names follow integrations/urlscan-abuseipdb/mcp.json ("abuseipdb", "threatintel").
+# Checked: 2026-12. Sources: https://github.com/AbuseIPDB/abuseipdb-mcp, https://github.com/aplaceforallmystuff/mcp-threatintel
+
+defaults:
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Reputation / context (tier E: public indicators only) ---
+ti.lookup:
+  - mcp__abuseipdb__check_ip
+  - mcp__abuseipdb__bulk_check
+  - mcp__threatintel__threatintel_lookup_ip
+  - mcp__threatintel__threatintel_lookup_domain
+  - mcp__threatintel__threatintel_lookup_url
+  - mcp__threatintel__threatintel_lookup_hash
+  - mcp__threatintel__urlhaus_lookup
+  - mcp__threatintel__malwarebazaar_hash
+  - mcp__threatintel__threatfox_search
+  - api: "python3 skills/vendors/urlscan-abuseipdb/scripts/urlscan_abuseipdb_api.py"   # abuseipdb-check, urlhaus-*, mb-hash, threatfox-search, urlscan-search
+
+# URL detonation in urlscan.io. Tier E: ask first for non-public URLs; private/unlisted visibility only.
+sandbox.submit:
+  tool: api                 # script: urlscan-submit --visibility private --execute --confirm "<url>"
+  notes: "No vetted MCP server; see README"
+
+# Feed-style context on families / campaigns
+ti.reports:
+  - mcp__threatintel__threatfox_iocs
+  - mcp__threatintel__urlhaus_recent
+  - mcp__threatintel__malwarebazaar_recent
+  - mcp__threatintel__malwarebazaar_tag
+  - mcp__threatintel__feodo_tracker
+
+# Not mapped on purpose (human only): AbuseIPDB report/bulk-report/clear-address, ThreatFox submit_ioc/delete_ioc,
+# MalwareBazaar/URLhaus submissions and sample downloads, urlscan visibility changes.
+preapproved_actions: []

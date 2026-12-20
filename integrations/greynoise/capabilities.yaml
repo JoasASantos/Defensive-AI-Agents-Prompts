@@ -1,0 +1,30 @@
+# GreyNoise capability mapping. Tool names copied from the official server README and
+# docs.greynoise.io/docs/mcp-server (checked 2026-12). Re-check with /mcp or tools/list after upgrades.
+defaults:
+  siem_dialect: kql            # GreyNoise is enrichment only; keep your SIEM's dialect. GNQL is used inside this pack.
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Enrichment (tier E: IPs you send leave your network; public internet IPs only) ---
+ti.lookup:
+  - mcp__greynoise__quick-check-ip        # noise / RIOT classification for one IP
+  - mcp__greynoise__lookup-ip-context     # full context: tags, actor, CVEs, first/last seen
+  - mcp__greynoise__multi-ip-check        # bulk triage
+  - mcp__greynoise__riot-lookup           # benign business service (CDN, SaaS, DNS resolvers)
+  # API fallback: skills/vendors/greynoise/scripts/greynoise_api.py ip|multi
+vuln.intel:
+  - mcp__greynoise__get-cve-details       # exploitation activity seen by GreyNoise sensors
+  - mcp__greynoise__get-trending-vulnerabilities
+ti.reports:
+  - mcp__greynoise__gnql-stats            # aggregate view of a GNQL query (campaign sizing)
+  - mcp__greynoise__get-tag-details
+  - mcp__greynoise__get-tag-activity
+  - mcp__greynoise__analyze-tags-activity
+
+# --- Write tools exposed by the server (entitlement-gated). Not contract capabilities: deny by default. ---
+# create-blocklist, update-blocklist, delete-blocklist, create-alert, update-alert, enable-alert,
+# disable-alert, delete-alert, test-alert-webhook. Block them in client permissions unless a
+# feed-owner explicitly needs them. GreyNoise blocklists feed firewalls -> treat as fw.block_indicator (tier C).
+fw.block_indicator: manual    # approve, then edit the blocklist in the GreyNoise UI or your firewall pack
+
+preapproved_actions: []

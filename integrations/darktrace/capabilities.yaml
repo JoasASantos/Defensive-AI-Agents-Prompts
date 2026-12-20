@@ -1,0 +1,41 @@
+# Darktrace ActiveAI Security Platform: capability mapping (checked 2026-12)
+# MCP server: official Darktrace MCP Server (Platform Portal). Tool names from the Darktrace announcement appendix.
+# Server name assumed "darktrace" in the client config. No API script: the API guide is login-gated.
+
+defaults:
+  siem_dialect: lucene          # Darktrace Advanced Search (Lucene-style); confirm with get_advanced_search_syntax
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Alerts / search ---
+siem.get_alert:    [mcp__darktrace__get_model_alerts, mcp__darktrace__get_incident_groups, mcp__darktrace__get_incident_events, mcp__darktrace__get_ai_analyst_investigations]
+siem.search:       { tool: mcp__darktrace__advanced_search, dialect: lucene, syntax: mcp__darktrace__get_advanced_search_syntax }
+siem.update_alert: [mcp__darktrace__update_model_alert, mcp__darktrace__update_incident_group]   # R*, write mode only
+siem.list_rules:   mcp__darktrace__get_models
+
+# --- Network ---
+ndr.flows:  [mcp__darktrace__get_detailed_events, mcp__darktrace__get_device_activity]
+dns.logs:   { tool: mcp__darktrace__advanced_search, filter_hint: "@type:dns" }
+proxy.logs: { tool: mcp__darktrace__advanced_search, filter_hint: "@type:http" }
+
+# --- Assets / vulns ---
+edr.host_info: [mcp__darktrace__search_devices, mcp__darktrace__get_endpoint_information]
+asset.lookup:  [mcp__darktrace__query_devices, mcp__darktrace__get_subnets, mcp__darktrace__get_tags]
+vuln.findings: [mcp__darktrace__get_cves, mcp__darktrace__get_forensic_vulnerabilities]
+
+# --- Email (Darktrace / EMAIL) ---
+email.search:       mcp__darktrace__search_emails
+email.get_message:  mcp__darktrace__get_email
+email.block_sender: mcp__darktrace__manage_email_lists   # tier C
+email.purge:        mcp__darktrace__action_email         # tier D
+
+# --- Cloud / forensics ---
+cspm.findings:         mcp__darktrace__get_cloud_misconfiguration_alerts
+cloud.inventory:       mcp__darktrace__get_cloud_assets
+edr.collect_artifacts: [mcp__darktrace__get_forensic_evidences, mcp__darktrace__get_forensic_timeline]
+
+# --- Response (tier C): Autonomous Response is run from the UI ---
+edr.isolate_host:   manual
+fw.block_indicator: manual
+
+preapproved_actions: []

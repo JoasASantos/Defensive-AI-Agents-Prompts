@@ -1,0 +1,44 @@
+# Cisco Secure Endpoint + Cisco XDR -> capability mapping (checked 2026-12)
+# MCP server name assumed: "cisco-xdr" = community CiscoDevNet/xdr-mcp-community (tool names from its INSTALL.md).
+# "api" = Secure Endpoint v1 REST, via skills/vendors/cisco-secure-endpoint/scripts/cisco_secure_endpoint_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: sql            # Orbital uses osquery SQL; Secure Endpoint API itself has no query language
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Alerts / incidents ---
+edr.get_alert:    [api, mcp__cisco-xdr__xdr_incident_get]   # api: GET /v1/events (detection event types)
+siem.get_alert:   mcp__cisco-xdr__xdr_incident_get
+case.search:      [mcp__cisco-xdr__xdr_incidents_list, mcp__cisco-xdr__xdr_casebook_list]
+case.get:         [mcp__cisco-xdr__xdr_incident_get, mcp__cisco-xdr__xdr_incident_observables, mcp__cisco-xdr__xdr_casebook_get]
+case.update:      mcp__cisco-xdr__xdr_incident_update           # R*
+case.comment:     mcp__cisco-xdr__xdr_incident_worklog_add      # R*
+case.create:      mcp__cisco-xdr__xdr_casebook_create           # R* (casebook, not an incident)
+
+# --- Endpoint ---
+edr.host_info:        api    # GET /v1/computers, /v1/computers/{guid}       (script: computers, computer)
+asset.lookup:         api    # connector record only; not a CMDB
+edr.search_telemetry: api    # GET /v1/computers/{guid}/trajectory?q=       (script: trajectory)
+edr.process_tree:     api    # trajectory parent/child fields; console Device Trajectory
+edr.file_prevalence:  [api, mcp__cisco-xdr__xdr_intel_sightings]   # GET /v1/computers/activity?q=  (script: activity)
+edr.collect_artifacts: manual   # console file fetch / Orbital; API TODO-verify
+vuln.findings:        api    # GET /v1/vulnerabilities, /v1/computers/{guid}/vulnerabilities (script: vulns)
+
+# --- Intel (tier E: investigate fans out to every configured XDR module) ---
+ti.lookup: [mcp__cisco-xdr__xdr_investigate, mcp__cisco-xdr__xdr_intel_judgments]
+
+# --- Response (tier C/D) ---
+edr.isolate_host:  [api, mcp__cisco-xdr__xdr_response_trigger]   # tier C: PUT /v1/computers/{guid}/isolation (script: isolate)
+edr.release_host:  [api, mcp__cisco-xdr__xdr_response_trigger]   # tier C: DELETE /v1/computers/{guid}/isolation (script: unisolate)
+edr.add_ioc_block: [api, mcp__cisco-xdr__xdr_response_trigger]   # tier C: POST /v1/file_lists/{guid}/files/{sha256} (script: scd-add)
+edr.quarantine_file: manual   # tier C: automatic once the hash is in an SCD list
+edr.kill_process:    manual   # tier C: Orbital / console
+edr.remediate_host:  manual   # tier D
+
+# --- Rules ---
+siem.list_rules: api     # GET /v1/file_lists/simple_custom_detections, /application_blocking, /v1/policies
+
+# Tier C actions allowed WITHOUT asking. Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []

@@ -1,0 +1,41 @@
+# Aqua Security -> capability mapping (checked 2026-12).
+# Trivy MCP tool names from github.com/aquasecurity/trivy-mcp source (pkg/tools). Server name assumed "trivy".
+# Aqua Compass MCP tool names are not public: TODO-verify with /mcp after connecting.
+# "api" entries use skills/vendors/aqua-security/scripts/aqua_security_api.py (read-only by default).
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: none        # Aqua has no query language exposed via API; hunt in the SIEM where Aqua audit lands
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Vulnerabilities / image assurance ---
+vuln.findings:
+  - api: "GET /api/v2/risks/vulnerabilities"
+  - api: "GET /api/v2/images/{registry}/{repo}/{tag}"
+  - mcp__trivy__scan_image
+  - mcp__trivy__scan_filesystem
+  - mcp__trivy__scan_repository
+  - mcp__trivy__findings_list
+  - mcp__trivy__findings_get
+
+# --- Posture and inventory ---
+cspm.findings:        manual            # Aqua CSPM API endpoints TODO-verify
+k8s.inventory:        { api: "GET /api/v1/hostsbatch" }   # enforcer groups; workload list TODO-verify
+edr.host_info:        manual            # Infrastructure / Enforcers view; API TODO-verify
+fw.get_rules:         { api: "GET /api/v2/runtime_policies/{name}" }
+
+# --- Runtime detections (incidents / audit) ---
+edr.get_alert:        TODO-verify       # Aqua Compass tool, or manual from Incidents view
+edr.process_tree:     TODO-verify       # Aqua Compass tool, or manual
+edr.search_telemetry: manual            # search Aqua audit events in the SIEM
+siem.search:          manual
+
+# --- Response (tier C/D: always gated) ---
+cloud.quarantine_resource: { api: "POST /api/v1/images/disallow" }   # rollback: POST /api/v1/images/allow
+fw.change_rule:            { api: "PUT /api/v2/runtime_policies/{name}" }
+edr.isolate_host:          TODO-verify  # Aqua Compass pod isolation; else manual runtime/firewall policy
+edr.remediate_host:        manual       # redeploy a fixed image
+case.update:               { api: "POST /api/v2/risks/acknowledge" }   # risk acceptance, needs approval
+
+preapproved_actions: []

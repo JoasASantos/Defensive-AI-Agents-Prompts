@@ -1,0 +1,39 @@
+# Datadog Cloud SIEM: capability mapping (official remote MCP server, security toolset)
+# Server name assumed "datadog-mcp" (claude mcp add ... datadog-mcp ...). Adjust the prefix to your client.
+# Source: https://docs.datadoghq.com/security/mcp_server/ (checked 2026-12). Tool list may change: verify with /mcp.
+
+defaults:
+  siem_dialect: datadog-search   # Datadog log/signal search syntax (not in the core dialect list; skills fall back to describing the query)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:
+  tool: [mcp__datadog-mcp__search_datadog_security_signals, mcp__datadog-mcp__analyze_datadog_security_signals]
+  fallback: api   # POST /api/v2/logs/events/search via scripts/datadog_cloud_siem_api.py logs
+  dialect: datadog-search
+siem.get_alert:    mcp__datadog-mcp__get_datadog_security_signal
+siem.update_alert: mcp__datadog-mcp__update_datadog_security_signals_triage
+siem.list_rules:   [mcp__datadog-mcp__get_datadog_security_detection_rules, mcp__datadog-mcp__get_datadog_security_suppressions]
+siem.deploy_rule:  mcp__datadog-mcp__create_datadog_security_detection_rule   # tier C
+
+# --- Intel (internal IoC Explorer) ---
+ti.lookup: [mcp__datadog-mcp__get_datadog_security_ioc_indicator, mcp__datadog-mcp__search_datadog_security_ioc_indicators]
+
+# --- Posture / vulnerabilities ---
+cspm.findings: mcp__datadog-mcp__search_datadog_security_findings
+vuln.findings: mcp__datadog-mcp__search_datadog_security_findings
+
+# --- WAF (App & API Protection) ---
+waf.rules:       [mcp__datadog-mcp__get_datadog_security_aap_custom_rules, mcp__datadog-mcp__get_datadog_security_aap_denylist]
+waf.block:       mcp__datadog-mcp__upsert_datadog_security_aap_denylist     # tier C; rollback: unblock_datadog_security_aap_denylist
+waf.change_rule: mcp__datadog-mcp__upsert_datadog_security_aap_custom_rule  # tier C
+
+# --- Case management ---
+case.create: mcp__datadog-mcp__create_datadog_security_findings_ticket
+
+# --- Not provided by Datadog ---
+edr.isolate_host: manual
+idp.disable_user: manual
+
+preapproved_actions: []

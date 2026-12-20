@@ -1,0 +1,34 @@
+# Velociraptor capability mapping (checked 2026-12). Tool names from the servers' READMEs.
+# Assumes two MCP registrations:
+#   velociraptor     -> socfortress/velociraptor-mcp-server (community)
+#   velociraptor_mg  -> mgreen27/mcp-velociraptor (community)
+# Keep only the one you install. "api" entries = skills/vendors/velociraptor/scripts/velociraptor_api.py
+defaults:
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- EDR / DFIR ---
+edr.host_info:        [mcp__velociraptor__GetAgentInfo, mcp__velociraptor_mg__client_info, mcp__velociraptor_mg__list_clients]
+edr.search_telemetry: { tool: [mcp__velociraptor__RunVQLQueryTool, mcp__velociraptor_mg__run_vql], dialect: vql }
+edr.process_tree:     { tool: [mcp__velociraptor__CollectArtifactTool, mcp__velociraptor_mg__collect_artifact], artifact: Windows.System.Pslist, note: "rebuild tree from Pid/Ppid; live state only" }
+edr.file_prevalence:  { tool: mcp__velociraptor_mg__hunt_across_fleet, note: "fleet hunt; confirm scope before launching" }
+edr.collect_artifacts:
+  - mcp__velociraptor__CollectArtifactTool
+  - mcp__velociraptor__GetCollectionResultsTool
+  - mcp__velociraptor_mg__collect_artifact
+  - mcp__velociraptor_mg__collect_forensic_triage
+  - mcp__velociraptor_mg__collect_file
+  - mcp__velociraptor_mg__get_collection_results
+edr.get_alert:        manual   # no alert queue in Velociraptor; use SIEM / client event monitoring
+edr.isolate_host:     { tool: mcp__velociraptor_mg__quarantine_host, api: "collect Windows.Remediation.Quarantine | Linux.Remediation.Quarantine" }   # tier C
+edr.release_host:     { tool: mcp__velociraptor_mg__unquarantine_host, api: "same artifact with RemovePolicy=Y" }                                       # tier C
+edr.kill_process:     mcp__velociraptor_mg__kill_process   # tier C
+edr.quarantine_file:  manual   # tier C
+edr.add_ioc_block:    manual   # tier C, not a Velociraptor feature
+edr.remediate_host:   manual   # tier D
+
+# Hunts list / results (used by threat-hunting skills)
+hunt.list:    [mcp__velociraptor__ListHuntsTool]
+hunt.results: [mcp__velociraptor__GetHuntResultsTool, mcp__velociraptor_mg__get_hunt_results_tool]
+
+preapproved_actions: []

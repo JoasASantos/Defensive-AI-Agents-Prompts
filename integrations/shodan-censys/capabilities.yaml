@@ -1,0 +1,45 @@
+# capabilities.yaml fragment for Shodan + Censys (external exposure intelligence).
+# Merge into your project's capabilities.yaml. Tool names follow Claude Code's mcp__<server>__<tool> pattern,
+# using the server names from integrations/shodan-censys/mcp.json ("shodan", "censys-platform").
+# Checked: 2026-12. Sources: https://github.com/BurtTheCoder/mcp-shodan, https://docs.censys.com/docs/platform-mcp-server
+
+defaults:
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Intel / exposure (tier E: only public IPs, domains and your own internet-facing assets) ---
+ti.lookup:
+  - mcp__shodan__ip_lookup
+  - mcp__censys-platform__investigate_host
+  - mcp__shodan__shodan_search            # pivots: banner, JARM, favicon hash, ssl.cert fingerprint
+  - mcp__censys-platform__generate_and_search_query
+  - api: "python3 skills/vendors/shodan-censys/scripts/shodan_censys_api.py"   # host / search / count / cert / webprop
+
+# Passive DNS (historical resolutions, not your resolver logs)
+dns.logs:
+  - mcp__shodan__domain_info
+  - mcp__shodan__dns_lookup
+  - mcp__shodan__reverse_dns_lookup
+  - api: "python3 skills/vendors/shodan-censys/scripts/shodan_censys_api.py dns-domain|dns-resolve|dns-reverse"
+
+vuln.intel:
+  - mcp__shodan__cve_lookup
+  - mcp__shodan__cves_by_product
+  - mcp__shodan__cpe_lookup
+  - mcp__censys-platform__retrieve_cve_details
+  - mcp__censys-platform__investigate_cve
+
+# External, unauthenticated observation of your perimeter; confirm in your VM tool
+vuln.findings:
+  - mcp__censys-platform__discover_attack_surface
+  - api: "shodan host <ip> -> data[].vulns"
+
+cloud.inventory:
+  tool: TODO-verify      # Censys ASM MCP tool names not confirmed; list with /mcp
+  fallback: manual
+
+asset.lookup: manual       # owners and criticality come from your CMDB, not from Shodan/Censys
+
+# State-changing API calls (Shodan on-demand scan, network alerts, Censys Live Rescan, collections) are
+# deliberately NOT mapped. Keep them out of agent permissions.
+preapproved_actions: []

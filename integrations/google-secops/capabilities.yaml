@@ -1,0 +1,39 @@
+# Google Security Operations (SIEM + SOAR) + Google Threat Intelligence
+# Servers: google/mcp-security (secops, secops-soar, gti). Checked: 2026-12.
+# Tool names copied from the server READMEs; prefix as your client exposes them (Claude Code: mcp__<server>__<tool>).
+
+defaults:
+  siem_dialect: yaral        # UDM search syntax for hunting, YARA-L 2.0 for rules
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:       { tool: mcp__secops__search_udm, dialect: yaral }
+siem.get_alert:    [mcp__secops__get_security_alerts, mcp__secops__search_rule_alerts, mcp__secops__search_curated_detections]
+siem.update_alert: [mcp__secops-soar__post_case_comment, mcp__secops-soar__change_case_priority]
+siem.list_rules:   [mcp__secops__list_security_rules, mcp__secops__search_security_rules, mcp__secops__get_detection_rule]
+siem.deploy_rule:  [mcp__secops__create_rule, mcp__secops__update_rule]        # tier C
+
+# --- Case management (SecOps SOAR) ---
+case.search:  mcp__secops-soar__list_cases
+case.get:     mcp__secops-soar__get_case_full_details
+case.comment: mcp__secops-soar__post_case_comment
+case.update:  mcp__secops-soar__change_case_priority
+
+# --- Entities / assets ---
+asset.lookup: [mcp__secops__lookup_entity, mcp__secops-soar__get_entity_details]
+
+# --- Intel (GTI / VirusTotal) ---
+ti.lookup:      [mcp__gti__get_file_report, mcp__gti__get_domain_report, mcp__gti__get_ip_address_report, mcp__gti__get_url_report, mcp__gti__search_iocs, mcp__secops__get_ioc_matches]
+ti.reports:     [mcp__gti__search_threat_actors, mcp__gti__search_campaigns, mcp__gti__search_threat_reports, mcp__gti__get_collection_report]
+sandbox.submit: mcp__gti__analyse_file    # tier E, ask first; only works if GTI_ALLOWED_UPLOAD_DIR is set
+vuln.intel:     mcp__gti__search_vulnerabilities
+
+# --- Indirect blocking via lists consumed by rules/playbooks (tier C) ---
+fw.block_indicator: mcp__secops__update_reference_list   # only if a playbook/rule enforces the list
+
+# Containment through SOAR integrations: tool names depend on --integrations; verify with /mcp
+edr.isolate_host: TODO-verify
+idp.disable_user: TODO-verify
+
+preapproved_actions: []

@@ -1,0 +1,32 @@
+# Corelight / Zeek / Suricata: capability mapping (checked 2026-12)
+# MCP server: https://github.com/lidless-labs/zeek-mcp (community). Server name "zeek" in the client config.
+# API / local script: skills/vendors/corelight-zeek/scripts/corelight_zeek_api.py
+# If Corelight logs live in a SIEM, prefer that SIEM pack for siem.search and keep these as Zeek-file fallbacks.
+
+defaults:
+  siem_dialect: cql             # Corelight Investigator log search uses LogScale query language; change to your SIEM's dialect
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Network ---
+ndr.flows:  [mcp__zeek__zeek_query_connections, mcp__zeek__zeek_connection_summary, mcp__zeek__zeek_long_connections]
+dns.logs:   [mcp__zeek__zeek_query_dns, mcp__zeek__zeek_dns_summary, mcp__zeek__zeek_dns_tunneling_check]
+proxy.logs: [mcp__zeek__zeek_query_http, mcp__zeek__zeek_suspicious_http]
+ndr.pcap:   mcp__zeek__pcap_list          # pcap_analyze is gated (writes files)
+
+# --- Alerts / search ---
+siem.get_alert: [mcp__zeek__suricata_query_alerts, mcp__zeek__zeek_query_notices]   # Investigator: script inv-alerts / inv-detections
+siem.search:    { tool: api, dialect: cql, note: "corelight_zeek_api.py inv-logs (Investigator, <=48h)" }
+
+# --- Assets / files ---
+asset.lookup:        [mcp__zeek__zeek_dhcp_asset_map, mcp__zeek__zeek_software_inventory, mcp__zeek__zeek_investigate_host]
+edr.file_prevalence: [mcp__zeek__zeek_query_files, mcp__zeek__zeek_executable_downloads]
+
+# --- Optional enrichment / case (only when MISP / TheHive configured) ---
+ti.lookup:   [mcp__zeek__misp_search_iocs, mcp__zeek__misp_bulk_lookup]
+case.create: mcp__zeek__thehive_create_case    # R*, gated by ZEEK_ALLOW_MUTATION + confirm
+
+# --- Response: passive sensor, block elsewhere ---
+fw.block_indicator: manual
+
+preapproved_actions: []

@@ -1,0 +1,25 @@
+# Mimecast Email Security (API 2.0): capability mapping (checked 2026-12)
+# MCP server: https://github.com/WYRE-AI/mimecast-mcp (community). Server name assumed "mimecast" in the client config.
+# API script: skills/vendors/mimecast/scripts/mimecast_api.py
+
+defaults:
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Email (read) ---
+email.search:      mcp__mimecast__mimecast_find_message          # api: mimecast_api.py message-search
+email.get_message: mcp__mimecast__mimecast_get_message_info      # TODO-verify endpoint the server calls
+proxy.logs:        mcp__mimecast__mimecast_get_ttp_logs          # api: mimecast_api.py url-logs (TTP URL Protection clicks)
+ti.reports:        mcp__mimecast__mimecast_get_ttp_logs          # api: attachment-logs, impersonation-logs
+sandbox.submit:    manual                                        # Attachment Protection sandboxes inline; read verdicts only
+siem.search:       api                                           # GET /siem/v1/batch/events/cg, normally ingested by the SIEM
+idp.audit_logs:    mcp__mimecast__mimecast_get_audit_events      # Mimecast admin audit trail
+case.search:       mcp__mimecast__mimecast_get_threat_incidents  # api: mimecast_api.py remediation-incidents
+
+# --- Response (approval required) ---
+email.block_sender: api      # tier C: mimecast_api.py block-sender --sender X --to Y --execute --confirm X
+email.purge:        manual   # tier D: remediation incident (POST /api/ttp/remediation/create) from the console or a reviewed playbook
+# MCP tier C tools to keep denied unless a playbook covers them:
+#   mcp__mimecast__mimecast_hold_message, mcp__mimecast__mimecast_release_message
+
+preapproved_actions: []

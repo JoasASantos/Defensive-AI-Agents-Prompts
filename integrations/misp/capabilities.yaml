@@ -1,0 +1,33 @@
+# MISP capability mapping. Tool names copied from the official MISP/misp-mcp README (checked 2026-12).
+# The official server is read-only. Writes (sightings, attributes, publish) go through the API script with --execute.
+defaults:
+  siem_dialect: kql            # MISP is a TIP; keep your SIEM dialect. MISP uses restSearch JSON filters.
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Intel lookups (tier R when querying your own MISP; it is internal, nothing leaves the org) ---
+ti.lookup:
+  - mcp__misp__search_attributes      # IOC value -> attributes, events, to_ids, tags
+  - mcp__misp__get_attribute
+  - mcp__misp__search_objects
+  # API fallback: skills/vendors/misp/scripts/misp_api.py ioc <value>
+ti.reports:
+  - mcp__misp__search_events
+  - mcp__misp__search_event_index
+  - mcp__misp__get_event
+  - mcp__misp__get_object
+  - mcp__misp__search_galaxies        # threat actors, malware, ATT&CK clusters
+  - mcp__misp__search_galaxy_clusters
+  - mcp__misp__get_galaxy
+  - mcp__misp__search_tags
+  - mcp__misp__list_taxonomies
+  - mcp__misp__get_taxonomy
+  - mcp__misp__search_feeds
+
+# --- Writes: NOT in the official MCP server. Not contract capabilities; see README "Write actions".
+#     sighting add (R*), attribute add / to_ids toggle and event publish (tier C when MISP exports feed
+#     blocking controls). Use misp_api.py with --execute --confirm.
+edr.add_ioc_block: manual   # only if your EDR consumes a MISP to_ids feed: then publishing is effectively a block
+fw.block_indicator: manual  # same for firewall / DNS feeds built from MISP exports
+
+preapproved_actions: []

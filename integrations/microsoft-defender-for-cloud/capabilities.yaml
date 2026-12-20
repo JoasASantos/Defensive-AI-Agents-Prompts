@@ -1,0 +1,35 @@
+# capabilities.yaml: Microsoft Defender for Cloud + Azure Resource Graph + Log Analytics
+# No Defender for Cloud MCP server is known (checked 2026-12). The official Azure MCP Server covers
+# Log Analytics, Activity Log and RBAC. "api" entries use
+# skills/vendors/microsoft-defender-for-cloud/scripts/microsoft_defender_for_cloud_api.py
+# MCP tool names below are TODO-verify: list them with /mcp or `npx -y @azure/mcp@latest tools list`.
+
+defaults:
+  siem_dialect: kql
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Posture / CSPM ---
+cspm.findings:   { tool: api, call: "microsoft_defender_for_cloud_api.py assessments --unhealthy", dialect: kql }
+vuln.findings:   { tool: api, call: "microsoft_defender_for_cloud_api.py arg --query <sub-assessments KQL>" }
+
+# --- Alerts ---
+siem.get_alert:    { tool: api, call: "microsoft_defender_for_cloud_api.py alerts | alert <alert-resource-id>" }
+siem.update_alert: { tool: api, call: "microsoft_defender_for_cloud_api.py set-alert-state ... --execute --confirm" }   # R*, needs Security Admin
+siem.search:
+  tool: TODO-verify            # Azure MCP Server: azmcp_monitor_workspace_log_query (exact name depends on --mode)
+  fallback: api                # microsoft_defender_for_cloud_api.py kql --workspace <id> --query "<KQL>"
+  dialect: kql
+
+# --- Cloud ---
+cloud.inventory:    { tool: api, call: "microsoft_defender_for_cloud_api.py arg --query <KQL>", dialect: kql }
+cloud.audit_logs:   { tool: TODO-verify, fallback: api, call: "microsoft_defender_for_cloud_api.py activity --since 24h" }   # Azure MCP monitor activity-log tool
+cloud.iam_policies: { tool: TODO-verify, fallback: api, call: "arg query over authorizationresources" }   # Azure MCP: azmcp role assignment list
+k8s.inventory:      { tool: api, call: "microsoft_defender_for_cloud_api.py arg --query <AKS KQL>" }
+asset.lookup:       { tool: api, call: "microsoft_defender_for_cloud_api.py arg --query <tags KQL>" }
+cloud.snapshot:     manual   # R*: az snapshot create, see references/api.md
+cloud.quarantine_resource: manual   # tier C: NSG deny rule / JIT, see references/api.md
+cloud.disable_key:  manual          # tier C
+cloud.delete_resource: manual       # tier D, never automated
+
+preapproved_actions: []

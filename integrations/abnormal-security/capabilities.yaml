@@ -1,0 +1,32 @@
+# Abnormal Security: capability mapping (checked 2026-12)
+# MCP server: https://github.com/GregDog/mcp-server-abnormal (community, read-only by default). Server name "abnormal".
+# Alternative: https://github.com/WYRE-AI/abnormal-mcp (community).
+# API script: skills/vendors/abnormal-security/scripts/abnormal_security_api.py
+
+defaults:
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Email (read) ---
+email.search:      [mcp__abnormal__abnormal_search_messages, mcp__abnormal__abnormal_threats_list]   # api: search, threats
+email.get_message: [mcp__abnormal__abnormal_threat_get, mcp__abnormal__abnormal_threat_links_list, mcp__abnormal__abnormal_threat_attachments_list]
+proxy.logs:        mcp__abnormal__abnormal_url_rewrite_clicks_list     # api: clicks
+
+# --- Cases (ATO) ---
+case.search: mcp__abnormal__abnormal_cases_list
+case.get:    [mcp__abnormal__abnormal_case_get, mcp__abnormal__abnormal_case_analysis_get]
+case.update: mcp__abnormal__abnormal_case_update     # R*: only registered with ABNORMAL_ALLOW_RESPONSE=true
+
+# --- Identity / context ---
+idp.signin_logs: mcp__abnormal__abnormal_employee_logins_list
+idp.get_user:    [mcp__abnormal__abnormal_employee_get, mcp__abnormal__abnormal_employee_identity_get]
+user.lookup:     mcp__abnormal__abnormal_employee_get
+idp.audit_logs:  mcp__abnormal__abnormal_audit_logs_list   # Abnormal portal audit
+ti.reports:      [mcp__abnormal__abnormal_mailbox_campaigns_list, mcp__abnormal__abnormal_vendor_cases_list]
+
+# --- Response (approval required) ---
+email.purge:        api      # tier D: abnormal_security_api.py remediate <threatId> --execute --confirm <threatId>
+                             # MCP: mcp__abnormal__abnormal_threat_remediate / abnormal_search_remediate (opt-in, keep denied)
+email.block_sender: manual   # no documented API v1 endpoint
+
+preapproved_actions: []

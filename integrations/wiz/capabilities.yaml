@@ -1,0 +1,25 @@
+# Wiz capability mapping. Wiz MCP tool names are not public (docs behind login): run /mcp or tools/list
+# after connecting and replace every TODO-verify. Checked: 2026-12. See README.md.
+defaults:
+  siem_dialect: graphql        # Wiz GraphQL API / Security Graph; not a SIEM dialect
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Cloud posture and inventory ---
+cspm.findings:      { tool: TODO-verify, api: "issuesV2 (GraphQL)", script: "skills/vendors/wiz/scripts/wiz_api.py issues" }
+cloud.inventory:    { tool: TODO-verify, api: "graphSearch (GraphQL, TODO-verify)", script: "wiz_api.py graph" }
+cloud.iam_policies: { tool: TODO-verify, api: "graphSearch on identities / permissions (TODO-verify)" }
+k8s.inventory:      { tool: TODO-verify, api: "graphSearch (KUBERNETES_* types, TODO-verify)" }
+vuln.findings:      { tool: TODO-verify, api: "vulnerabilityFindings (GraphQL)", script: "wiz_api.py vulns" }
+
+# --- Threats (Wiz Defend) ---
+siem.get_alert:     { tool: TODO-verify, api: "issuesV2 filterBy.type=THREAT_DETECTION", script: "wiz_api.py threats" }
+cloud.audit_logs:   { tool: TODO-verify, note: "Wiz Defend cloud events (TODO-verify); prefer the provider pack for raw logs" }
+siem.update_alert:  { tool: TODO-verify, api: "updateIssue mutation (TODO-verify)", tier: "R*" }
+
+# --- Containment: not performed by Wiz; use the cloud provider pack ---
+cloud.disable_key:        manual
+cloud.quarantine_resource: manual
+cloud.delete_resource:    manual   # tier D
+
+preapproved_actions: []

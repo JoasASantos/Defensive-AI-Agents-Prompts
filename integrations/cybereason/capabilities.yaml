@@ -1,0 +1,43 @@
+# Cybereason Defense Platform -> capability mapping (checked 2026-12)
+# No Cybereason-published MCP server. Default path: "api" = skills/vendors/cybereason/scripts/cybereason_api.py
+# Optional indirect MCP (only with Google SecOps SOAR + Cybereason integration): server "secops-soar",
+# tool names copied from https://github.com/google/mcp-security server/secops-soar/secops_soar_mcp/marketplace/cybereason.py
+# If you use it, replace "api" with the commented mcp__secops-soar__cybereason_* tool.
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  # siem_dialect not set: Cybereason is not a SIEM; it uses JSON investigation queries (queryPath), see references/queries.md
+  timezone_of_sources: UTC   # API timestamps are epoch milliseconds
+  autonomy: assisted
+
+# --- EDR ---
+edr.get_alert:        api    # malops-inbox / malops / malop / malop-processes   (mcp: cybereason_get_malop, cybereason_list_malop_processes)
+edr.process_tree:     api    # query --type Process (parentProcess chain)        (mcp: cybereason_execute_custom_investigation_search)
+edr.host_info:        api    # sensors --machine <name>                          (mcp: cybereason_get_sensor_details)
+edr.search_telemetry: api    # query / machine-processes                         (mcp: cybereason_execute_simple_investigation_search)
+edr.file_prevalence:  api    # hash <md5|sha1|sha256>                            (mcp: cybereason_list_files)
+edr.collect_artifacts: manual # fetchfile API / IR tools; ask first
+edr.isolate_host:     api    # tier C: isolate <pylumId> --execute --confirm     (mcp: cybereason_isolate_machine)
+edr.release_host:     api    # tier C: unisolate <pylumId> --execute --confirm   (mcp: cybereason_unisolate_machine)
+edr.kill_process:     manual # tier C: POST /rest/remediate KILL_PROCESS or console (mcp: cybereason_remediate_malop)
+edr.quarantine_file:  manual # tier C: POST /rest/remediate QUARANTINE_FILE        (mcp: cybereason_remediate_malop)
+edr.add_ioc_block:    api    # tier C: prevent-hash <hash> --execute --confirm   (mcp: cybereason_prevent_file / cybereason_set_reputation)
+edr.remediate_host:   manual # tier D
+
+# --- MalOp state (alert workflow) ---
+siem.update_alert:    manual # R*: POST /rest/crimes/status or PUT /rest/mmng/v2/malops/{guid} (mcp: cybereason_update_malop_status)
+siem.list_rules:      manual # GET /rest/v2/customRules/decisionFeature/live
+case.comment:         manual # POST /rest/crimes/comment/{malopId} (mcp: cybereason_add_comment_to_malop)
+
+# --- Identity (endpoint view only) ---
+idp.get_user:         api    # query --type User
+idp.signin_logs:      api    # query --type LogonSession
+
+# --- Intel ---
+ti.lookup:            manual # GET /rest/classification/classify/{key}, classification_v1/*_batch (mcp: cybereason_enrich_entities)
+
+# Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []
+#  - capability: edr.isolate_host
+#    when: "verdict == true_positive and severity in [high, critical] and asset.type == workstation"
+#    notify: "#soc-incidents"

@@ -1,0 +1,30 @@
+# osquery + Fleet capability mapping (checked 2026-12).
+# Assumes the official Fleet MCP server registered as "fleet" (built-in /api/v1/fleet/mcp or standalone fleet-mcp).
+# Tool names from https://fleetdm.com/guides/fleet-mcp . "api" = skills/vendors/osquery-fleet/scripts/osquery_fleet_api.py
+defaults:
+  siem_dialect: sql          # osquery SQL (SQLite dialect) for live reports
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Endpoint visibility ---
+edr.host_info:        [mcp__fleet__get_host, mcp__fleet__get_host_users]
+asset.lookup:         [mcp__fleet__get_host, mcp__fleet__get_endpoints]
+edr.search_telemetry: { tool: [mcp__fleet__prepare_live_query, mcp__fleet__run_live_query], dialect: osquery-sql, note: "live state, online hosts only" }
+edr.process_tree:     { tool: mcp__fleet__run_live_query, note: "SELECT from processes; rebuild via pid/parent" }
+edr.file_prevalence:  { tool: mcp__fleet__run_live_query, note: "hash/file tables; or software inventory via api" }
+edr.collect_artifacts: manual   # file carving (GET /api/v1/fleet/carves) if enabled
+edr.get_alert:        manual    # Fleet has no alert queue; policy failures via get_policy_hosts
+
+# --- Vulnerabilities and posture ---
+vuln.findings:  [mcp__fleet__get_vulnerability_hosts, mcp__fleet__get_vulnerability_impact, mcp__fleet__get_software]
+cspm.findings:  [mcp__fleet__get_policies, mcp__fleet__get_policy_compliance, mcp__fleet__get_policy_hosts, mcp__fleet__get_host_policies]
+
+# --- Response (no MCP tool in the official server; API with a separate maintainer token) ---
+edr.isolate_host:   api   # POST /api/v1/fleet/hosts/:id/lock  (tier C; device lock, not network isolation)
+edr.release_host:   api   # POST /api/v1/fleet/hosts/:id/unlock (tier C)
+edr.kill_process:   api   # POST /api/v1/fleet/scripts/run with an approved saved script (tier C)
+edr.quarantine_file: api  # same, approved script (tier C)
+edr.add_ioc_block:  manual
+edr.remediate_host: manual  # wipe (POST /hosts/:id/wipe) is tier D: never automate
+
+preapproved_actions: []

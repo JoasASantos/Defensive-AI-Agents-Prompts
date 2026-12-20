@@ -1,0 +1,46 @@
+# Elastic Security capability mapping (checked: 2026-12)
+# MCP: Elastic Agent Builder MCP endpoint ({KIBANA_URL}/api/agent_builder/mcp), server name "elastic-security".
+# Tool names below are the Agent Builder tool IDs. How your client prefixes/sanitizes them is TODO-verify:
+# run /mcp (Claude Code) or tools/list and adjust the "mcp__elastic-security__..." strings.
+# "api" = Kibana/Elasticsearch REST call, see skills/vendors/elastic-security/references/api.md
+#        and scripts/elastic_security_api.py.
+
+defaults:
+  siem_dialect: esql          # esql | eql | kql (Kibana query bar) | lucene
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:       { tool: "mcp__elastic-security__platform.core.execute_esql", dialect: esql }   # TODO-verify client tool name
+siem.get_alert:    "mcp__elastic-security__security.alerts"                                     # TODO-verify client tool name
+siem.update_alert: { tool: api, endpoint: "POST /api/detection_engine/signals/status | /signals/tags | /signals/assignees" }
+siem.list_rules:   { tool: api, endpoint: "GET /api/detection_engine/rules/_find" }
+siem.deploy_rule:  { tool: api, endpoint: "POST|PATCH /api/detection_engine/rules", tier: C }
+
+# --- EDR (Elastic Defend) ---
+edr.get_alert:        "mcp__elastic-security__security.alerts"
+edr.process_tree:     { tool: "mcp__elastic-security__platform.core.execute_esql", dialect: esql, index: "logs-endpoint.events.process-*" }
+edr.search_telemetry: { tool: "mcp__elastic-security__platform.core.execute_esql", dialect: esql, index: "logs-endpoint.events.*" }
+edr.host_info:        { tool: api, endpoint: "GET /api/endpoint/metadata/{id}" }
+edr.file_prevalence:  { tool: "mcp__elastic-security__platform.core.execute_esql", dialect: esql }
+edr.collect_artifacts: { tool: api, endpoint: "POST /api/endpoint/action/get_file | /running_procs" }
+edr.isolate_host:     { tool: api, endpoint: "POST /api/endpoint/action/isolate", tier: C }
+edr.release_host:     { tool: api, endpoint: "POST /api/endpoint/action/unisolate", tier: C }
+edr.kill_process:     { tool: api, endpoint: "POST /api/endpoint/action/kill_process", tier: C }
+edr.quarantine_file:  manual   # Defend malware protection in prevent mode; no confirmed quarantine-by-path API
+edr.add_ioc_block:    { tool: api, endpoint: "POST /api/endpoint_list/items (list_id endpoint_blocklists)", tier: C }  # TODO-verify per version
+edr.remediate_host:   { tool: api, endpoint: "POST /api/endpoint/action/execute", tier: D }
+
+# --- Assets / intel ---
+asset.lookup: ["mcp__elastic-security__security.get_entity", "mcp__elastic-security__security.search_entities"]
+ti.reports:   "mcp__elastic-security__security.security_labs_search"
+
+# --- Case management (cases tools are NOT exposed over MCP) ---
+case.search:  { tool: api, endpoint: "GET /api/cases/_find" }
+case.get:     { tool: api, endpoint: "GET /api/cases/{caseId}" }
+case.create:  { tool: api, endpoint: "POST /api/cases" }
+case.update:  { tool: api, endpoint: "PATCH /api/cases" }
+case.comment: { tool: api, endpoint: "POST /api/cases/{caseId}/comments" }
+
+# Tier C actions allowed WITHOUT asking. Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []

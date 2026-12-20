@@ -1,0 +1,62 @@
+# Rapid7 InsightIDR -> capability mapping (checked 2026-12)
+# Default server: official hosted "rapid7-mcp-gateway" (https://<region>.mcp.rapid7.com/mcp, OAuth, READ-ONLY).
+# Rapid7 does not publish gateway tool names: MCP entries are TODO-verify. Run /mcp or tools/list and replace
+# them with mcp__rapid7-mcp-gateway__<tool>.
+# "api" = REST via skills/vendors/rapid7-insightidr/scripts/rapid7_insightidr_api.py (read-only)
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: leql            # Rapid7 Log Entry Query Language
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:       { tool: [TODO-verify, api], dialect: leql }   # gateway Log Search; api GET /log_search/query/logsets/{id}
+siem.get_alert:    [TODO-verify, api]    # gateway Investigations; api GET /idr/v2/investigations/{id} (+ /alerts)
+siem.update_alert: api                   # R*: PATCH /idr/v2/investigations/{id} (script is read-only: do it in console or approved tool)
+siem.list_rules:   manual                # Detection Rules API path TODO-verify
+siem.deploy_rule:  manual                # tier C
+
+# --- Case management (investigations) ---
+case.search:  [TODO-verify, api]         # GET /idr/v2/investigations, POST /idr/v2/investigations/_search
+case.get:     [TODO-verify, api]         # GET /idr/v2/investigations/{id}
+case.create:  api                        # R*: POST /idr/v2/investigations
+case.update:  api                        # R*: PATCH /idr/v2/investigations/{id}
+case.comment: manual                     # v1 comments API (TODO-verify path)
+
+# --- Identity / assets ---
+idp.get_user:    api                     # GET /idr/v1/users/{rrn}, POST /idr/v1/users/_search
+user.lookup:     api
+idp.signin_logs: { tool: [TODO-verify, api], dialect: leql }    # Asset / Ingress Authentication log sets
+asset.lookup:    api                     # POST /idr/v1/assets/_search (TODO-verify)
+edr.host_info:   api                     # same as asset.lookup
+
+# --- Endpoint telemetry (Insight Agent via Log Search) ---
+edr.search_telemetry: { tool: [TODO-verify, api], dialect: leql }   # Process Start Events
+edr.process_tree:     { tool: [TODO-verify, api], dialect: leql }   # rebuild via parent_process fields
+edr.file_prevalence:  { tool: [TODO-verify, api], dialect: leql }
+fw.traffic_logs:      { tool: [TODO-verify, api], dialect: leql }
+proxy.logs:           { tool: [TODO-verify, api], dialect: leql }
+dns.logs:             { tool: [TODO-verify, api], dialect: leql }
+cloud.audit_logs:     { tool: [TODO-verify, api], dialect: leql }
+
+# --- Response (tier C): console / InsightConnect, always with approval ---
+edr.isolate_host:  manual     # Asset page Quarantine toggle or InsightConnect workflow
+edr.release_host:  manual
+edr.add_ioc_block: manual     # community threats only DETECT: POST /idr/v1/customthreats/key/{key}/indicators/add
+idp.disable_user:  manual     # InsightConnect AD plugin
+ti.lookup:         manual
+
+# --- Optional alternative: community server jitunicornfx/Rapid7-InsightIDR-MCP (server name "insightidr").
+# Review, pin and run with a read-only key before enabling. Tool names copied from its README (v0.4.6).
+# siem.search:   { tool: mcp__insightidr__logsearch_query_logset, dialect: leql }
+# case.search:   mcp__insightidr__search_investigations
+# case.get:      mcp__insightidr__get_investigation
+# siem.get_alert: [mcp__insightidr__get_alert, mcp__insightidr__list_investigation_alerts]
+# edr.process_tree: mcp__insightidr__get_alert_process_tree
+# idp.get_user:  mcp__insightidr__get_user
+# asset.lookup:  [mcp__insightidr__search_assets, mcp__insightidr__get_asset]
+# siem.update_alert: mcp__insightidr__update_investigation     # R*, closure needs approval
+# case.comment:  mcp__insightidr__create_comment               # R*
+
+preapproved_actions: []

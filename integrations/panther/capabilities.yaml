@@ -1,0 +1,26 @@
+# Panther: capability mapping (official mcp-panther server, https://github.com/panther-labs/mcp-panther, checked 2026-12)
+# Server name "panther" (read token). Add a second server "panther-write" only when write actions are approved.
+
+defaults:
+  siem_dialect: sql          # Panther data lake SQL (Snowflake/Databricks); PantherFlow in the console
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:
+  tool: mcp__panther__query_data_lake
+  dialect: sql
+siem.get_alert:    [mcp__panther__get_alert, mcp__panther__get_alert_events, mcp__panther__list_alert_comments]
+siem.update_alert: [mcp__panther__update_alert_status, mcp__panther__update_alert_assignee, mcp__panther__add_alert_comment]
+siem.list_rules:   [mcp__panther__list_detections, mcp__panther__get_detection, mcp__panther__list_scheduled_queries]
+siem.deploy_rule:  manual   # detections-as-code PR (panther_analysis_tool) or REST PUT /rules/{id}; MCP only offers disable_detection (tier C)
+
+# --- Cases ---
+case.search: mcp__panther__list_alerts
+
+# --- Not provided by Panther ---
+ti.lookup: manual
+edr.isolate_host: manual
+idp.disable_user: manual
+
+preapproved_actions: []

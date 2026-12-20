@@ -1,0 +1,65 @@
+# CrowdStrike Falcon -> capability mapping (falcon-mcp, official, checked 2026-12)
+# Server names assumed: "falcon" (read-only server, --read-only) and "falcon-response" (response server).
+# Tool names copied from https://github.com/CrowdStrike/falcon-mcp (falcon_mcp/modules/*.py).
+# "api" = call the documented REST endpoint, e.g. with skills/vendors/crowdstrike-falcon/scripts/crowdstrike_falcon_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: cql            # Falcon Next-Gen SIEM / LogScale
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- EDR / XDR ---
+edr.get_alert:        [mcp__falcon__falcon_get_detection_details, mcp__falcon__falcon_search_detections]
+edr.process_tree:     { tool: mcp__falcon__falcon_search_ngsiem, dialect: cql }   # rebuild from ProcessRollup2
+edr.host_info:        [mcp__falcon__falcon_get_host_details, mcp__falcon__falcon_search_hosts]
+edr.search_telemetry: { tool: mcp__falcon__falcon_search_ngsiem, dialect: cql }
+edr.file_prevalence:  [mcp__falcon__falcon_search_ngsiem, api]   # api: GET /indicators/aggregates/devices-count/v1
+edr.collect_artifacts: mcp__falcon-response__falcon_run_rtr_read_only_command_and_wait   # ls, ps, cat, filehash, reg
+edr.isolate_host:     api      # tier C: POST /devices/entities/devices-actions/v2?action_name=contain (no MCP tool)
+edr.release_host:     api      # tier C: action_name=lift_containment
+edr.kill_process:     api      # tier C: RTR active-responder "kill" (TODO-verify command availability)
+edr.quarantine_file:  manual   # tier C: prevention policy / console; existing records: falcon_update_quarantined_files
+edr.add_ioc_block:    mcp__falcon-response__falcon_add_ioc          # tier C
+edr.remediate_host:   manual   # tier D
+
+# --- SIEM (Next-Gen SIEM) ---
+siem.search:       { tool: mcp__falcon__falcon_search_ngsiem, dialect: cql }
+siem.get_alert:    mcp__falcon__falcon_get_detection_details
+siem.update_alert: mcp__falcon-response__falcon_update_detections
+siem.list_rules:   mcp__falcon__falcon_search_correlation_rules
+siem.deploy_rule:  mcp__falcon-response__falcon_create_correlation_rule   # tier C, via detection-engineering review
+
+# --- Identity (Falcon Identity Protection) ---
+idp.get_user:      mcp__falcon__falcon_idp_investigate_entity
+idp.signin_logs:   mcp__falcon__falcon_idp_investigate_entity
+idp.disable_user:  manual      # use the IdP integration (Entra ID, Okta, AD)
+idp.revoke_sessions: manual
+
+# --- Intel, assets, vulnerabilities ---
+ti.lookup:      mcp__falcon__falcon_search_indicators
+ti.reports:     [mcp__falcon__falcon_search_reports, mcp__falcon__falcon_search_actors, mcp__falcon__falcon_get_mitre_report]
+sandbox.submit: api            # tier E: /samples/entities/samples/v2 + /falconx/entities/submissions/v1 (ask first)
+asset.lookup:   [mcp__falcon__falcon_search_managed_assets, mcp__falcon__falcon_search_unmanaged_assets]
+vuln.findings:  mcp__falcon__falcon_search_vulnerabilities
+
+# --- Cloud ---
+cspm.findings:   [mcp__falcon__falcon_search_iom_findings, mcp__falcon__falcon_search_cloud_risks]
+cloud.inventory: mcp__falcon__falcon_search_cspm_assets
+k8s.inventory:   mcp__falcon__falcon_search_kubernetes_containers
+
+# --- Network / data ---
+fw.get_rules:  [mcp__falcon__falcon_search_firewall_rules, mcp__falcon__falcon_search_firewall_policy_rules]
+dlp.policies:  mcp__falcon__falcon_search_data_security_entities
+
+# --- Cases ---
+case.search: mcp__falcon__falcon_search_cases
+case.get:    mcp__falcon__falcon_get_cases
+case.create: mcp__falcon-response__falcon_create_case
+case.update: mcp__falcon-response__falcon_update_case
+
+# Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []
+#  - capability: edr.add_ioc_block
+#    when: "indicator.type == sha256 and ti.verdict == malicious and fleet_prevalence <= 3"
+#    notify: "#soc-incidents"

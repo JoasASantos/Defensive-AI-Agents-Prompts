@@ -1,0 +1,34 @@
+# OpenCTI capability mapping. The official XTM One MCP endpoint does not publish tool names
+# (docs list tool groups only): run /mcp or tools/list and replace every TODO-verify. Checked 2026-12.
+# Community server tool names below are from github.com/Spathodea-Network/opencti-mcp README.
+defaults:
+  siem_dialect: kql          # OpenCTI is a TIP (GraphQL + STIX 2.1); keep your SIEM dialect here
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Intel lookups (internal TIP: tier R) ---
+ti.lookup:
+  - { tool: TODO-verify, server: xtm-one, note: "search / observables tools" }
+  - mcp__opencti__search_indicators        # community server
+  - mcp__opencti__search_malware           # community server
+  # API fallback: skills/vendors/opencti/scripts/opencti_api.py observable|indicator <value>
+ti.reports:
+  - { tool: TODO-verify, server: xtm-one, note: "container content, entity, relationship tools" }
+  - mcp__opencti__get_latest_reports       # community server
+  - mcp__opencti__get_report_by_id
+  - mcp__opencti__search_threat_actors
+  - mcp__opencti__list_attack_patterns
+  - mcp__opencti__get_campaign_by_name
+
+# --- Cases (OpenCTI Incident Response cases / RFIs): XTM One create/change tools ---
+case.search:  { tool: TODO-verify, api: "caseIncidents (GraphQL)", script: "opencti_api.py cases" }
+case.get:     { tool: TODO-verify, api: "caseIncident(id) (GraphQL)" }
+case.create:  { tool: TODO-verify, tier: "R*", note: "writes to live knowledge, not a draft" }
+case.update:  { tool: TODO-verify, tier: "R*" }
+case.comment: { tool: TODO-verify, tier: "R*", note: "notes" }
+
+# --- Blocking: OpenCTI does not block; connectors push indicators to EDR/SIEM/firewalls ---
+edr.add_ioc_block:  manual   # only where a stream connector syncs indicators to the EDR
+fw.block_indicator: manual
+
+preapproved_actions: []

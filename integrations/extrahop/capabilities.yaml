@@ -1,0 +1,39 @@
+# ExtraHop RevealX -> capability mapping (official ExtraHop MCP server "exmcp", checked 2026-12)
+# Server names assumed: "extrahop" (read-only credentials) and "extrahop-response" (full-write credentials).
+# Tool names copied from https://github.com/ExtraHop/agent-mcp (README "Tools").
+# "api" = documented REST endpoint, e.g. via skills/vendors/extrahop/scripts/extrahop_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  # ExtraHop record search uses ExtraHop Query Language (EQL), which is NOT Elastic EQL; no siem_dialect set here.
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Detections (NDR alerts) ---
+siem.get_alert:    [mcp__extrahop__get_detection, mcp__extrahop__search_detections, mcp__extrahop__search_detectionlogs]
+siem.update_alert: mcp__extrahop-response__update_detection          # R*: status, resolution, assignee, ticket
+siem.list_rules:   api          # GET /api/v1/detections/rules/hiding (tuning rules), /api/v1/detections/formats
+siem.deploy_rule:  mcp__extrahop-response__create_tuningrule         # tier C: preview_tuningrule first; cannot be deleted via MCP
+
+# --- Network data ---
+ndr.flows:  [mcp__extrahop__search_records, mcp__extrahop__execute_metric_query]   # records need Premium Investigation / recordstore
+ndr.pcap:   mcp__extrahop__download_pcap       # stdio only, EXTRAHOP_PCAP_DOWNLOAD_DIRECTORY must be set
+dns.logs:   mcp__extrahop__search_records      # record type ~dns
+proxy.logs: mcp__extrahop__search_records      # record type ~http (wire data, not a proxy)
+
+# --- Assets / users ---
+asset.lookup: [mcp__extrahop__get_device, mcp__extrahop__search_devices, mcp__extrahop__list_devices_in_devicegroup]
+user.lookup:  mcp__extrahop__search_networkusers
+
+# --- Investigations (cases) ---
+case.search: mcp__extrahop__search_investigations
+case.get:    mcp__extrahop__get_investigation
+case.create: mcp__extrahop-response__create_investigation
+case.update: mcp__extrahop-response__update_investigation
+
+# --- Containment: ExtraHop does not block traffic ---
+fw.block_indicator: manual     # use the firewall/EDR pack or ExtraHop's integrations
+edr.isolate_host:   manual
+
+# Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []

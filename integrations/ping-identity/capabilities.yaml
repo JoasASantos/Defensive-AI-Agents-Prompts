@@ -1,0 +1,33 @@
+# Ping Identity (PingOne / PingFederate) -> capability mapping (checked 2026-12)
+# MCP: official pingone-mcp-server (preview), server name assumed "pingone". Tool names copied from
+#      https://github.com/pingidentity/pingone-mcp-server. It covers configuration only (apps, environments, populations).
+# "api" = PingOne Platform API, e.g. via skills/vendors/ping-identity/scripts/ping_identity_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: kql            # set to the SIEM that receives PingOne / PingFederate logs
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Identity ---
+idp.get_user:         api      # GET /v1/environments/{envID}/users?filter=... ; script: user
+idp.signin_logs:      api      # GET /v1/environments/{envID}/activities (recordedAt range required); script: activities
+idp.audit_logs:       api      # same endpoint, admin action.type values
+idp.list_privileged:  api      # GET .../users/{userID}/roleAssignments ; script: roles
+idp.revoke_sessions:  api      # tier C: DELETE .../users/{userID}/sessions/{sessionID} ; script: revoke-session
+idp.disable_user:     api      # tier C: PUT .../users/{userID}/enabled {"enabled": false}
+idp.enable_user:      api      # tier C: PUT .../users/{userID}/enabled {"enabled": true}
+idp.reset_credentials: api     # tier C: POST .../users/{userID}/password (forceChange); MFA device delete via API/console
+idp.remove_role:      api      # tier C: DELETE .../roleAssignments/{id} or .../memberOfGroups/{groupID}
+
+# --- Configuration inventory (MCP, read-only mode) ---
+cloud.inventory: [mcp__pingone__list_applications, mcp__pingone__get_application, mcp__pingone__list_environments, mcp__pingone__list_populations]
+
+# --- SIEM copy of PingOne / PingFederate logs ---
+siem.search: manual            # use the SIEM's own MCP; queries in skills/vendors/ping-identity/references/queries.md
+
+# Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []
+#  - capability: idp.revoke_sessions
+#    when: "verdict == true_positive and user.privileged == false and evidence includes impossible_travel"
+#    notify: "#soc-identity"

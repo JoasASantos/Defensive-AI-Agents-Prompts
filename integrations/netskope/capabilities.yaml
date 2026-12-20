@@ -1,0 +1,36 @@
+# Netskope One SSE: capability mapping (checked 2026-12)
+# MCP: official hosted technology preview (https://mcp-preview.goskope.com/{tenant}/{access_code}/mcp) - tool names not published: TODO-verify.
+# Community NPA server: https://github.com/johnneerdael/netskope-mcp - tool names TODO-verify.
+# API script: skills/vendors/netskope/scripts/netskope_api.py  (REST API v2)
+
+defaults:
+  siem_dialect: spl          # SIEM receiving Netskope Log Streaming / Cloud Exchange; change to yours
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Network / SWG / CASB (read) ---
+proxy.logs:      api   # netskope_api.py events page --query "..." --since 24h
+siem.search:     api   # netskope_api.py events application|page|network|alert --query "..."
+fw.traffic_logs: api   # netskope_api.py events network --since 24h
+ndr.flows:       api   # same (NPA / Cloud Firewall network events)
+siem.get_alert:  api   # netskope_api.py alerts --type dlp|malware|malsite|uba|compromisedcredential ...
+cloud.audit_logs: api  # netskope_api.py events audit --since 7d   (TODO-verify type)
+
+# --- DLP ---
+dlp.incidents:   api   # netskope_api.py events incident --since 24h ; forensics <id> (sensitive)
+dlp.update_incident: api   # /api/v2/incidents/update  (method/body TODO-verify; R*)
+dlp.policies:    manual
+
+# --- Identity / assets ---
+idp.get_user:    api   # netskope_api.py scim-users --filter 'userName eq "jdoe@corp.example"'
+user.lookup:     api
+asset.lookup:    manual
+
+# --- Policy (read) ---
+fw.get_rules:    manual   # console: Policies > Real-time Protection
+# MCP alternatives once tool names are listed: { tool: mcp__netskope__TODO-verify }
+
+# --- Response (tier C: approval required) ---
+fw.block_indicator: api   # netskope_api.py block-url <urllist_id> <url> --execute --confirm <url>  (append + deploy)
+
+preapproved_actions: []

@@ -1,0 +1,23 @@
+# ServiceNow SecOps (SIR) / ITSM capability mapping. Checked: 2026-12. See README.md.
+# Tools shown are from mcp-server-servicenow (jschuller, community). Native MCP Server Console tool names: TODO-verify.
+# "script" = skills/vendors/servicenow-secops/scripts/servicenow_secops_api.py (read-only by default).
+defaults:
+  siem_dialect: servicenow-encoded-query   # Table API sysparm_query; not a SIEM dialect
+  timezone_of_sources: UTC                 # API returns instance-local or UTC depending on settings: TODO-verify
+  autonomy: assisted
+
+case.search:  { tool: mcp__servicenow-tables__list_records, api: "GET /api/now/table/sn_si_incident?sysparm_query=...", script: "servicenow_secops_api.py incidents --active --since 24h" }
+case.get:     { tool: mcp__servicenow-tables__get_record, api: "GET /api/now/table/sn_si_incident/{sys_id}", script: "servicenow_secops_api.py incident SIR0010001" }
+case.create:  { tool: mcp__servicenow-tables__create_record, api: "POST /api/now/table/sn_si_incident", tier: "R*" }
+case.update:  { tool: mcp__servicenow-tables__update_record, api: "PATCH /api/now/table/sn_si_incident/{sys_id}", tier: "R*" }
+case.comment: { tool: mcp__servicenow-tables__update_record, api: "PATCH ... {work_notes}", script: "servicenow_secops_api.py work-note <sys_id> '...'", tier: "R*" }
+asset.lookup: { tool: mcp__servicenow-tables__get_ci, api: "GET /api/now/table/cmdb_ci?sysparm_query=name=...", script: "servicenow_secops_api.py ci <name>" }
+user.lookup:  { tool: mcp__servicenow-tables__list_records, api: "GET /api/now/table/sys_user?sysparm_query=user_name=...", script: "servicenow_secops_api.py user <user_name>" }
+vuln.findings: { api: "GET /api/now/table/sn_vul_vulnerable_item (Vulnerability Response, TODO-verify)" }
+
+# Containment runs through Flow Designer / IntegrationHub spokes in the instance: manual unless you publish a gated tool.
+edr.isolate_host:   manual
+fw.block_indicator: manual
+idp.disable_user:   manual
+
+preapproved_actions: []

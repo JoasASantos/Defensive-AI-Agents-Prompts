@@ -1,0 +1,37 @@
+# Zscaler ZIA / ZPA / ZDX / Z-Insights: capability mapping (checked 2026-12)
+# MCP server: https://github.com/zscaler/zscaler-mcp-server (official, public preview). Server name "zscaler" in the client config.
+# API script: skills/vendors/zscaler/scripts/zscaler_api.py
+# Tool names from the README and https://zscaler-mcp-server.readthedocs.io/en/latest/tools/ ; confirm with /mcp.
+
+defaults:
+  siem_dialect: spl          # set to the SIEM that receives ZIA NSS logs (spl | kql | esql | yaral ...)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Network: proxy / firewall / DNS (logs live in the SIEM via NSS) ---
+proxy.logs:      manual        # siem.search over ZIA web NSS feed; see references/queries.md
+fw.traffic_logs: manual        # siem.search over ZIA firewall NSS feed
+dns.logs:        manual        # siem.search over ZIA DNS NSS feed
+fw.get_rules:    [mcp__zscaler__zia_cloud_firewall_rule, mcp__zscaler__zia_cloud_firewall_dns_rule, mcp__zscaler__zia_cloud_firewall_ips_rule]
+waf.rules:       [mcp__zscaler__zia_url_categories, mcp__zscaler__zia_ssl_inspection_rules]   # URL/SSL policy context
+
+# --- Enrichment ---
+ti.lookup:       api           # zscaler_api.py url-lookup <url...> (ZIA URL classification)
+sandbox.submit:  { tool: mcp__zscaler__zia_sandbox_info, note: "report lookup only; file submission = tier E, ask first" }
+
+# --- Identity / assets ---
+idp.get_user:    [mcp__zscaler__zia_users, mcp__zscaler__zia_user_groups, mcp__zscaler__zia_user_departments]
+user.lookup:     mcp__zscaler__zia_users
+asset.lookup:    [mcp__zscaler__zcc_list_devices, mcp__zscaler__zdx_active_devices]
+
+# --- Alerts and analytics ---
+siem.get_alert:  [mcp__zscaler__zdx_list_alerts, mcp__zscaler__zdx_list_historical_alerts]   # ZDX experience alerts
+ti.reports:      [mcp__zscaler__zins_get_cyber_incidents, mcp__zscaler__zins_get_threat_class, mcp__zscaler__zins_get_cyber_incidents_by_threat_and_app]
+cloud.audit_logs: api          # zscaler_api.py audit --since 24h (ZIA admin audit report)
+
+# --- Response (tier C: approval required) ---
+fw.block_indicator: api        # zscaler_api.py block-url <url> --execute --confirm <url>  (ATP denylist + activate)
+                               # MCP alternative (write mode): mcp__zscaler__zia_atp_malicious_urls + mcp__zscaler__zia_activation
+fw.change_rule:  { tool: mcp__zscaler__zia_cloud_firewall_rule, tier: C, note: "write mode only; change control" }
+
+preapproved_actions: []

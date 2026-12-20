@@ -1,0 +1,53 @@
+# Microsoft Defender XDR capability mapping. Checked: 2026-12. See README.md.
+# MCP server key assumed: "defender-triage" (Microsoft Sentinel MCP triage collection, read-only,
+# https://sentinel.microsoft.com/mcp/triage). Claude Code tool names take the form mcp__<server>__<tool>.
+# Response actions are not in the official MCP server: they go through the API script (tier C, gated).
+defaults:
+  siem_dialect: kql
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM / hunting ---
+siem.search:       { tool: mcp__defender-triage__RunAdvancedHuntingQuery, dialect: kql, api: "POST https://graph.microsoft.com/v1.0/security/runHuntingQuery", script: "microsoft_defender_xdr_api.py hunt" }
+siem.get_alert:    { tool: mcp__defender-triage__GetAlertByID, api: "GET /v1.0/security/alerts_v2/{id}", script: "microsoft_defender_xdr_api.py alert" }
+siem.update_alert: { tool: TODO-verify, api: "PATCH /v1.0/security/alerts_v2/{id} (SecurityAlert.ReadWrite.All)", tier: "R*" }
+siem.list_rules:   manual
+siem.deploy_rule:  manual   # tier C
+
+# --- Cases (Defender incidents) ---
+case.search: { tool: mcp__defender-triage__ListIncidents, script: "microsoft_defender_xdr_api.py incidents" }
+case.get:    { tool: mcp__defender-triage__GetIncidentById, script: "microsoft_defender_xdr_api.py incident" }
+
+# --- EDR (Defender for Endpoint) ---
+edr.get_alert:        [mcp__defender-triage__GetAlertByID, mcp__defender-triage__GetDefenderMachineAlerts]
+edr.process_tree:     { tool: mcp__defender-triage__RunAdvancedHuntingQuery, dialect: kql, note: "DeviceProcessEvents; see references/queries.md" }
+edr.search_telemetry: { tool: mcp__defender-triage__RunAdvancedHuntingQuery, dialect: kql }
+edr.host_info:        [mcp__defender-triage__GetDefenderMachine, mcp__defender-triage__GetDefenderMachineLoggedOnUsers]
+edr.file_prevalence:  [mcp__defender-triage__GetDefenderFileStatistics, mcp__defender-triage__GetDefenderFileRelatedMachines]
+edr.collect_artifacts: { tool: api, api: "POST /api/machines/{id}/collectInvestigationPackage (Machine.CollectForensics)", script: "microsoft_defender_xdr_api.py collect-package" }
+edr.isolate_host:     { tool: api, api: "POST /api/machines/{id}/isolate (Machine.Isolate)", script: "microsoft_defender_xdr_api.py isolate", tier: C }
+edr.release_host:     { tool: api, api: "POST /api/machines/{id}/unisolate (Machine.Isolate)", script: "microsoft_defender_xdr_api.py release", tier: C }
+edr.kill_process:     manual   # Live Response; tier C
+edr.quarantine_file:  { tool: api, api: "POST /api/machines/{id}/StopAndQuarantineFile (Machine.StopAndQuarantine)", script: "microsoft_defender_xdr_api.py stop-quarantine", tier: C }
+edr.add_ioc_block:    { tool: api, api: "POST /api/indicators (Ti.ReadWrite.All)", script: "microsoft_defender_xdr_api.py add-indicator", tier: C }
+edr.remediate_host:   manual   # tier D
+
+# --- Identity (Defender for Identity + Entra telemetry in Advanced Hunting) ---
+idp.signin_logs:     { tool: mcp__defender-triage__RunAdvancedHuntingQuery, dialect: kql, note: "EntraIdSignInEvents, IdentityLogonEvents" }
+idp.audit_logs:      { tool: mcp__defender-triage__RunAdvancedHuntingQuery, dialect: kql, note: "IdentityDirectoryEvents, CloudAppEvents" }
+idp.revoke_sessions: { tool: api, api: "POST graph /v1.0/users/{id}/revokeSignInSessions (User.RevokeSessions.All)", tier: C, note: "prefer microsoft-entra-id pack" }
+idp.disable_user:    { tool: api, note: "see microsoft-entra-id pack", tier: C }
+
+# --- Email (Defender for Office 365) ---
+email.search:        { tool: mcp__defender-triage__RunAdvancedHuntingQuery, dialect: kql, note: "EmailEvents, EmailUrlInfo, EmailAttachmentInfo" }
+email.get_message:   manual   # bodies are not in Advanced Hunting
+email.mailbox_rules: { tool: mcp__defender-triage__RunAdvancedHuntingQuery, dialect: kql, note: "CloudAppEvents New-InboxRule/Set-InboxRule" }
+email.purge:         manual   # tier D, Explorer / Take action
+email.block_sender:  manual   # tier C, Tenant Allow/Block List
+
+# --- Intel, vulnerabilities, assets ---
+ti.lookup:     [mcp__defender-triage__GetDefenderFileInfo, mcp__defender-triage__GetDefenderIpStatistics]
+vuln.findings: [mcp__defender-triage__GetDefenderMachineVulnerabilities, mcp__defender-triage__ListDefenderMachinesByVulnerability]
+asset.lookup:  mcp__defender-triage__GetDefenderMachine
+
+preapproved_actions: []

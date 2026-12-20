@@ -1,0 +1,30 @@
+# Orca Security -> capability mapping (official hosted Orca MCP Server, checked 2026-12)
+# Server name assumed: "orca" (read token) and optionally "orca-response" (token allowed to change alerts).
+# Tool names copied from https://mcp-docs.orca.security/ (documented as examples; list the rest with tools/list).
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: sql          # Orca has no SIEM dialect; Discovery takes natural language, Sonar is console-side
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Posture / alerts ---
+cspm.findings:     [mcp__orca__get_alert, mcp__orca__discovery_search]
+siem.get_alert:    [mcp__orca__get_alert, mcp__orca__get_alert_attack_path_data]
+siem.update_alert: mcp__orca-response__update_alert_status      # R*: open | in_progress | resolved
+
+# --- Inventory / identity / vulns ---
+cloud.inventory:    [mcp__orca__get_asset_by_id, mcp__orca__get_asset_by_name, mcp__orca__get_asset_by_alert_id, mcp__orca__discovery_search]
+cloud.iam_policies: mcp__orca__get_aws_effective_permissions_policy_on_asset
+k8s.inventory:      mcp__orca__discovery_search
+vuln.findings:      mcp__orca__discovery_search
+edr.file_prevalence: [mcp__orca__get_assets_with_similar_malware, mcp__orca__get_alerts_with_similar_malware]
+asset.lookup:       [mcp__orca__get_code_origin, mcp__orca__get_terraform_chain]
+cloud.audit_logs:   TODO-verify   # Orca CDR event search tool; else provider pack
+
+# --- Response: not in Orca ---
+cloud.disable_key:         manual   # tier C, provider pack
+cloud.quarantine_resource: manual   # tier C, provider pack
+cloud.delete_resource:     manual   # tier D, provider pack
+
+preapproved_actions: []

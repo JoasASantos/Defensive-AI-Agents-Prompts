@@ -1,0 +1,40 @@
+# capabilities.yaml fragment for Jira Cloud via the official Atlassian Rovo MCP server (server name "atlassian").
+# Checked: 2026-12. Tool list: https://support.atlassian.com/atlassian-rovo-mcp-server/docs/supported-tools/
+# Most tools need a cloudId: call mcp__atlassian__getAccessibleAtlassianResources once per session.
+
+defaults:
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+case.search:
+  tool: mcp__atlassian__searchJiraIssuesUsingJql
+  dialect: jql
+  fallback: "python3 skills/vendors/jira/scripts/jira_api.py search '<JQL>'"
+case.get:
+  - mcp__atlassian__getJiraIssue
+  - mcp__atlassian__listJiraIssueComments
+  - mcp__atlassian__listJiraIssueChangelogs
+  - mcp__atlassian__listJiraIssueRemoteIssueLinks
+case.create: mcp__atlassian__createJiraIssue          # R*: check required fields with getJiraIssueTypeMetaWithFields
+case.update:
+  - mcp__atlassian__editJiraIssue
+  - mcp__atlassian__transitionJiraIssue                # list transitions first: listJiraIssueTransitions
+  - mcp__atlassian__createJiraIssueLink
+  - mcp__atlassian__createJiraIssueRemoteIssueLink
+case.comment: mcp__atlassian__addOrEditJiraIssueComment
+user.lookup: mcp__atlassian__lookupJiraAccountId       # assignee resolution only
+notify.send: mcp__atlassian__watchJiraIssue
+
+# Community alternative (sooperset/mcp-atlassian, server name "mcp-atlassian"):
+# case.search: mcp__mcp-atlassian__jira_search
+# case.get:    mcp__mcp-atlassian__jira_get_issue
+# case.create: mcp__mcp-atlassian__jira_create_issue
+# case.update: [mcp__mcp-atlassian__jira_update_issue, mcp__mcp-atlassian__jira_transition_issue]
+# case.comment: TODO-verify (list tools with /mcp)
+
+# Custom field IDs for your security project (fill in after discovery):
+# jira_fields: { severity: customfield_TODO, verdict: customfield_TODO, attack_technique: customfield_TODO }
+
+# Never mapped / deny in client permissions: deleteJiraIssue, deleteJiraComment, deleteJiraIssueAttachment,
+# createJiraProject, updateJiraProject, updateJiraScreen. Require approval: uploadAttachmentToJiraIssue.
+preapproved_actions: []

@@ -1,0 +1,42 @@
+# Sysdig Secure -> capability mapping (checked 2026-12).
+# Tool names from @sysdig/secure-mcp-server v0.0.9 README / source. Server name assumed "sysdig-secure":
+# Claude Code exposes tools as mcp__sysdig-secure__<tool>. Re-check with /mcp after upgrading.
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: sysdig-events-filter   # Sysdig Secure events filter DSL; SysQL for graph/inventory questions
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Detections (runtime / Falco / ML) ---
+edr.get_alert:        [mcp__sysdig-secure__get_event_info, mcp__sysdig-secure__get_threats_engine_threat, mcp__sysdig-secure__get_threats_engine_group]
+siem.get_alert:       mcp__sysdig-secure__get_event_info
+siem.search:          { tool: mcp__sysdig-secure__list_runtime_events, dialect: sysdig-events-filter }
+edr.search_telemetry: [mcp__sysdig-secure__list_runtime_events, mcp__sysdig-secure__count_runtime_events, mcp__sysdig-secure__runtime_events_timeseries, mcp__sysdig-secure__discover_runtime_event_field_values]
+edr.process_tree:     mcp__sysdig-secure__get_event_process_tree
+edr.host_info:        { tool: mcp__sysdig-secure__run_sysql, dialect: sysql }
+
+# --- Kubernetes and cloud ---
+k8s.inventory:        [mcp__sysdig-secure__run_sysql, mcp__sysdig-secure__list_threats_engine_resources_by_group]
+k8s.audit_logs:       mcp__sysdig-secure__list_runtime_events     # filter on k8s audit source; detections only
+cloud.audit_logs:     mcp__sysdig-secure__list_runtime_events     # cloud detections only, not the full trail
+cloud.inventory:      [mcp__sysdig-secure__run_sysql, mcp__sysdig-secure__list_cloud_accounts]
+cloud.iam_policies:   [mcp__sysdig-secure__list_identity_findings, mcp__sysdig-secure__list_identity_findings_by_identity_check, mcp__sysdig-secure__list_identity_findings_by_resources]
+cspm.findings:        [mcp__sysdig-secure__list_posture_findings, mcp__sysdig-secure__list_posture_findings_by_resource, mcp__sysdig-secure__list_posture_controls]
+
+# --- Vulnerabilities and intel ---
+vuln.findings:        [mcp__sysdig-secure__list_vulnerability_findings, mcp__sysdig-secure__list_vulnerability_findings_by_image, mcp__sysdig-secure__list_vulnerability_findings_by_resource, mcp__sysdig-secure__list_runtime_scan_results, mcp__sysdig-secure__get_scan_result]
+ti.reports:           mcp__sysdig-secure__fetch_threat_intelligence_feed
+
+# --- Response (tier C/D: always gated) ---
+edr.collect_artifacts: mcp__sysdig-secure__submit_response_action   # capture / file acquire; precheck get_capture_storage
+edr.kill_process:      mcp__sysdig-secure__submit_response_action   # KILL_PROCESS (irreversible)
+edr.isolate_host:      mcp__sysdig-secure__submit_response_action   # ISOLATE_NETWORK (K8s NetworkPolicy)
+edr.release_host:      mcp__sysdig-secure__undo_response_action
+edr.quarantine_file:   mcp__sysdig-secure__submit_response_action   # type name TODO-verify via list_response_actions
+edr.remediate_host:    mcp__sysdig-secure__submit_response_action   # KILL_CONTAINER / DELETE_POD, tier D
+case.update:           mcp__sysdig-secure__update_remediation_job
+
+# Fallback without MCP: skills/vendors/sysdig/scripts/sysdig_api.py (read-only by default)
+
+preapproved_actions: []

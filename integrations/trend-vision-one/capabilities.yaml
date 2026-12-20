@@ -1,0 +1,51 @@
+# Trend Vision One capability mapping. Checked: 2026-12. See README.md.
+# Tool names from the official server source (github.com/trendmicro/vision-one-mcp-server).
+# Read server key: "trend-vision-one" (-readonly=true). Write tools only exist on a separate
+# "trend-vision-one-response" entry started with -readonly=false; every one of them is tier C/D and gated.
+defaults:
+  siem_dialect: trend_search     # Trend Vision One Search syntax (field:value, and/or/not); not in the core dialect list
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Alerts / search ---
+siem.get_alert:       mcp__trend-vision-one__workbench_alert_detail_get
+siem.update_alert:    { tool: mcp__trend-vision-one-response__workbench_alert_update, tier: "R*" }
+siem.search:          { tool: [mcp__trend-vision-one__search_endpoint_activities_list, mcp__trend-vision-one__search_network_activities_list, mcp__trend-vision-one__search_detections_list], dialect: trend_search, script: "trend_vision_one_api.py search" }
+case.search:          mcp__trend-vision-one__case_management_cases_list
+
+# --- EDR / XDR ---
+edr.get_alert:        [mcp__trend-vision-one__workbench_alert_detail_get, mcp__trend-vision-one__workbench_observed_attack_techniques_list]
+edr.search_telemetry: { tool: mcp__trend-vision-one__search_endpoint_activities_list, dialect: trend_search }
+edr.process_tree:     { tool: mcp__trend-vision-one__search_endpoint_activities_list, note: "pivot on processPid/parentPid/objectPid; console execution profile is manual" }
+edr.host_info:        [mcp__trend-vision-one__eiqs_endpoints_list, mcp__trend-vision-one__endpoint_security_endpoint_get]
+edr.file_prevalence:  { tool: mcp__trend-vision-one__search_endpoint_activities_list, note: "objectFileHashSha256:<h> with mode=countOnly" }
+edr.collect_artifacts: { tool: mcp__trend-vision-one-response__response_endpoints_collect_file, script: "trend_vision_one_api.py collect-file" }
+edr.isolate_host:     { tool: mcp__trend-vision-one-response__response_endpoints_isolate, script: "trend_vision_one_api.py isolate", tier: C }
+edr.release_host:     { tool: mcp__trend-vision-one-response__response_endpoints_restore, script: "trend_vision_one_api.py restore", tier: C }
+edr.kill_process:     { tool: mcp__trend-vision-one-response__response_endpoints_terminate_process, script: "trend_vision_one_api.py terminate-process", tier: C }
+edr.quarantine_file:  manual   # TODO-verify; no direct quarantine tool
+edr.add_ioc_block:    { tool: mcp__trend-vision-one-response__response_suspicious_objects_create, script: "trend_vision_one_api.py block", tier: C }
+edr.remediate_host:   manual   # tier D
+fw.block_indicator:   { tool: mcp__trend-vision-one-response__response_suspicious_objects_create, tier: C }
+
+# --- Identity (AD domain accounts) ---
+idp.signin_logs:       mcp__trend-vision-one__search_identity_activities_list
+idp.disable_user:      { tool: mcp__trend-vision-one-response__response_domain_accounts_disable, script: "trend_vision_one_api.py disable-account", tier: C }
+idp.enable_user:       { tool: mcp__trend-vision-one-response__response_domain_accounts_enable, tier: C }
+idp.revoke_sessions:   { tool: mcp__trend-vision-one-response__response_domain_accounts_sign_out, script: "trend_vision_one_api.py signout-account", tier: C }
+idp.reset_credentials: { tool: mcp__trend-vision-one-response__response_domain_accounts_reset_password, tier: C }
+
+# --- Email ---
+email.search: mcp__trend-vision-one__search_email_activities_list
+email.purge:  { tool: mcp__trend-vision-one-response__response_emails_delete, tier: D }
+
+# --- Cloud / containers ---
+cloud.audit_logs: mcp__trend-vision-one__search_cloud_activities_list
+k8s.audit_logs:   mcp__trend-vision-one__search_container_activities_list
+
+# --- Intel / sandbox ---
+ti.lookup:      mcp__trend-vision-one__threatintel_feed_indicators_list
+ti.reports:     mcp__trend-vision-one__threatintel_intelligence_reports_list
+sandbox.submit: { tool: [mcp__trend-vision-one-response__sandbox_files_analyze, mcp__trend-vision-one-response__sandbox_urls_analyze], tier: E, note: "ask first for non-public files" }
+
+preapproved_actions: []

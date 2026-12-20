@@ -1,0 +1,24 @@
+# Forcepoint DLP / Forcepoint ONE SSE: capability mapping (checked 2026-12)
+# MCP: community https://github.com/LesterAJohn/forcepointDLP-mcp (server name assumed "forcepoint"). Review and pin first.
+# "api" = skills/vendors/forcepoint/scripts/forcepoint_api.py (DLP REST /dlp/rest/v1, SSE log export, Insights export)
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: spl            # set to the SIEM that receives Forcepoint syslog / exports
+  timezone_of_sources: UTC     # DLP REST dates use the Manager's local time zone (TODO-verify): normalize to UTC
+  autonomy: assisted
+
+# --- Data protection (DLP Manager) ---
+dlp.incidents:      [mcp__forcepoint__forcepoint_get_incidents]          # api: forcepoint_api.py incidents --since 24h
+dlp.policies:       [mcp__forcepoint__forcepoint_list_enabled_policies, mcp__forcepoint__forcepoint_get_policy_rules,
+                     mcp__forcepoint__forcepoint_get_rule_severity_action, mcp__forcepoint__forcepoint_get_source_destination,
+                     mcp__forcepoint__forcepoint_list_rule_exceptions, mcp__forcepoint__forcepoint_get_rule_exception_details]
+dlp.update_incident: api       # R*: forcepoint_api.py update-incidents ... --execute --confirm <ids>  (RELEASE never allowed)
+                               # MCP mcp__forcepoint__forcepoint_update_incidents only behind client "ask" + RELEASE denied
+
+# --- Forcepoint ONE SSE (legacy log export / Insights export) ---
+proxy.logs:       api          # forcepoint_api.py sse-logs --type swgweb   (or insights --collection SWG)
+cloud.audit_logs: api          # forcepoint_api.py sse-logs --type cloudaudit | admin   (or insights --collection CASBInline | Admin)
+
+# Policy changes (forcepoint_post_*) are deliberately unmapped: change-managed, never agent-driven.
+preapproved_actions: []

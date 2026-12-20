@@ -1,0 +1,28 @@
+# SailPoint Identity Security Cloud -> capability mapping (official SailPoint MCP servers, checked 2026-12)
+# Server name assumed: "sailpoint-intel" (Identity Intelligence, read-only). The Access Requests server is NOT mapped.
+# Tool names copied from https://developer.sailpoint.com/docs/extensibility/mcp-available-tools
+# "api" = documented REST v3 endpoint, e.g. via skills/vendors/sailpoint/scripts/sailpoint_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  timezone_of_sources: UTC
+  autonomy: assisted
+  # no siem_dialect: ISC search uses Elasticsearch query_string syntax (see references/queries.md)
+
+# --- Identity (governance) ---
+idp.get_user:        [mcp__sailpoint-intel__get-identity-intelligence, api]   # api: POST /v3/search indices=[identities]
+idp.audit_logs:      api      # POST /v3/search indices=[events]; GET /v3/account-activities
+idp.list_privileged: api      # POST /v3/search indices=[identities] filtered on privileged entitlements/roles
+idp.signin_logs:     manual   # ISC is not the workforce IdP: use the IdP pack (okta, microsoft-entra-id, cisco-duo)
+user.lookup:         [mcp__sailpoint-intel__get-identity-intelligence, api]
+case.get:            api      # certifications / campaigns as review evidence: GET /v3/certifications, /v3/campaigns
+
+# --- Response (tier C) ---
+idp.disable_user:    api      # tier C: POST /v3/accounts/{id}/disable  (per account, async task)
+idp.enable_user:     api      # tier C: POST /v3/accounts/{id}/enable
+idp.remove_role:     api      # tier C: POST /v3/access-requests requestType=REVOKE_ACCESS
+idp.reset_credentials: manual # tier C: in the IdP / target source
+idp.revoke_sessions:   manual # tier C: in the IdP
+
+# Never pre-approve access changes in an identity-governance system without a written playbook.
+preapproved_actions: []

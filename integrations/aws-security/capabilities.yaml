@@ -1,0 +1,30 @@
+# AWS security services capability mapping. Tool names copied from awslabs/mcp READMEs/source and the
+# Security Hub MCP App docs. Checked: 2026-12. Server keys assume the names used in mcp.json.
+defaults:
+  siem_dialect: sql            # CloudTrail Lake (Trino-compatible SQL)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Logs ---
+cloud.audit_logs: [mcp__cloudtrail__lookup_events, mcp__cloudtrail__lake_query]
+siem.search:      { tool: mcp__cloudtrail__lake_query, dialect: sql, results: mcp__cloudtrail__get_query_results }
+
+# --- Findings ---
+cspm.findings:    [mcp__aws-wa-security__GetSecurityFindings, mcp__securityhub-app__top_exposures]
+siem.get_alert:   { tool: mcp__aws-wa-security__GetSecurityFindings, api: "guardduty GetFindings", script: "skills/vendors/aws-security/scripts/aws_security_api.py guardduty" }
+vuln.findings:    mcp__aws-wa-security__GetSecurityFindings     # Inspector findings
+siem.update_alert: { tool: mcp__aws-mcp__aws___call_aws, note: "securityhub batch-update-findings / guardduty archive-findings (R*)" }
+
+# --- Inventory and IAM ---
+cloud.inventory:    [mcp__aws-mcp__aws___call_aws, mcp__securityhub-app__resource_detail]
+cloud.iam_policies: [mcp__aws-iam__list_role_policies, mcp__aws-iam__get_role_policy, mcp__aws-iam__simulate_principal_policy]
+idp.get_user:       mcp__aws-iam__get_user          # IAM users only
+
+# --- Response (tier C), use a separate server entry with the response role ---
+cloud.disable_key:         { tool: mcp__aws-mcp-respond__aws___call_aws, command: "aws iam update-access-key --status Inactive", tier: C }
+cloud.quarantine_resource: { tool: mcp__aws-mcp-respond__aws___call_aws, note: "deny policy / isolation SG / S3 public access block", tier: C }
+idp.revoke_sessions:       { tool: mcp__aws-mcp-respond__aws___call_aws, note: "role inline deny on aws:TokenIssueTime", tier: C }
+cloud.snapshot:            { tool: mcp__aws-mcp-respond__aws___call_aws, command: "aws ec2 create-snapshot", tier: "R*" }
+cloud.delete_resource:     manual   # tier D, never automated
+
+preapproved_actions: []

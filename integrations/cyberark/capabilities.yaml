@@ -1,0 +1,30 @@
+# CyberArk (Privilege Cloud / PAM) -> capability mapping (checked 2026-12)
+# MCP: community mcp-privilege-cloud (aaearon), server name assumed "cyberark". Tool names copied from
+#      https://github.com/aaearon/mcp-privilege-cloud README. Review and pin before use.
+# "api" = PasswordVault REST API, e.g. via skills/vendors/cyberark/scripts/cyberark_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: spl            # set to the SIEM that receives Vault / PTA syslog
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Identity / PAM ---
+idp.list_privileged: [mcp__cyberark__search_accounts, mcp__cyberark__list_accounts, mcp__cyberark__get_account_details, mcp__cyberark__list_safe_members, mcp__cyberark__get_safe_member_details]
+idp.get_user:        api       # GET /PasswordVault/API/Users ; script: users
+idp.audit_logs:      [mcp__cyberark__list_sessions, mcp__cyberark__list_sessions_by_filter, mcp__cyberark__get_session_details, mcp__cyberark__list_session_activities]
+idp.signin_logs:     manual    # Vault / Identity logons via SIEM; Audit API TODO-verify
+idp.revoke_sessions: api       # tier C: POST /LiveSessions/{SessionGuid}/Terminate ; script: terminate-session
+idp.reset_credentials: [mcp__cyberark__change_account_password, mcp__cyberark__reconcile_account_password]   # tier C; api: POST /Accounts/{id}/Change
+idp.remove_role:     mcp__cyberark__remove_safe_member    # tier C
+idp.disable_user:    manual    # tier C: console / Identity admin; REST endpoint TODO-verify
+idp.enable_user:     api       # tier C: POST /Users/{id}/Activate (only clears failed-logon suspension)
+
+# --- SIEM copy of Vault / PTA events ---
+siem.search: manual            # use the SIEM's own MCP; queries in skills/vendors/cyberark/references/queries.md
+
+# Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []
+#  - capability: idp.revoke_sessions
+#    when: "pta_alert.severity == high and session.target in crown_jewels and verdict == true_positive"
+#    notify: "#soc-pam"

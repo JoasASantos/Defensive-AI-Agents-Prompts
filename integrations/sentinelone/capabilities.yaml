@@ -1,0 +1,41 @@
+# SentinelOne Singularity -> capability mapping (purple-mcp, official, checked 2026-12)
+# Server name assumed: "purple" (purple-mcp, read-only). Tool names copied from
+#   https://github.com/Sentinel-One/purple-mcp (README "Tools").
+# "api" = endpoint used via skills/vendors/sentinelone/scripts/sentinelone_api.py or the console /api-doc.
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: s1ql           # PowerQuery (S1QL v2 filters + pipe commands) on Singularity Data Lake
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- EDR / XDR ---
+edr.get_alert:        [mcp__purple__get_alert, mcp__purple__search_alerts, mcp__purple__get_alert_history]
+edr.search_telemetry: { tool: mcp__purple__powerquery, dialect: s1ql }
+edr.process_tree:     { tool: mcp__purple__powerquery, dialect: s1ql }   # pivot on src.process.storyline.id
+edr.file_prevalence:  { tool: mcp__purple__powerquery, dialect: s1ql }
+edr.host_info:        [mcp__purple__get_inventory_item, mcp__purple__search_inventory_items]
+edr.collect_artifacts: manual   # RemoteOps / Fetch File in console
+edr.isolate_host:     manual    # tier C: console "Disconnect from network"; API agents/actions/disconnect (TODO-verify)
+edr.release_host:     manual    # tier C: "Reconnect to network"; API agents/actions/connect (TODO-verify)
+edr.kill_process:     manual    # tier C: threat mitigation "kill" (TODO-verify API)
+edr.quarantine_file:  manual    # tier C: threat mitigation "quarantine" (TODO-verify API)
+edr.add_ioc_block:    manual    # tier C: Blocklist (API restrictions, TODO-verify)
+edr.remediate_host:   manual    # tier D: remediate / rollback
+
+# --- SIEM (Singularity Data Lake / AI SIEM) ---
+siem.search:       { tool: mcp__purple__powerquery, dialect: s1ql }
+siem.get_alert:    [mcp__purple__get_alert, mcp__purple__list_alerts]
+siem.update_alert: manual       # not exposed by purple-mcp
+
+# --- Assets, vulnerabilities, posture ---
+asset.lookup:   [mcp__purple__get_inventory_item, mcp__purple__search_inventory_items, mcp__purple__list_inventory_items]
+vuln.findings:  [mcp__purple__search_vulnerabilities, mcp__purple__get_vulnerability]
+cspm.findings:  [mcp__purple__search_misconfigurations, mcp__purple__get_misconfiguration]
+vuln.intel:     mcp__purple__cve_search_by_id
+
+# --- Intel (tier E: VirusTotal, public IOCs only) ---
+ti.lookup: [mcp__purple__threat_intel_by_hash, mcp__purple__threat_intel_by_ip, mcp__purple__threat_intel_by_domain, mcp__purple__threat_intel_by_url]
+
+# Tier C actions allowed WITHOUT asking. Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []

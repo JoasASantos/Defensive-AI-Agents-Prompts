@@ -1,0 +1,41 @@
+# Cisco Secure Firewall (FMC/cdFMC/FDM) + Cisco Umbrella -> capability mapping (checked 2026-12)
+# Server names assumed: "cisco-fmc" (CiscoDevNet/CiscoFMC-MCP-server-community, read-only tools) and
+# "fmc-rest" (CiscoDevNet/fmc-automation-mcp rest-api-mcp, FMC_ALLOW_WRITES=false on this entry).
+# Both are community servers: review and pin a commit before use.
+# "api" = documented REST endpoint, e.g. via skills/vendors/cisco-secure-firewall/scripts/cisco_secure_firewall_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: kql            # FTD events live in YOUR SIEM; set the dialect of that SIEM
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Firewall (FMC) ---
+fw.get_rules:
+  - mcp__cisco-fmc__search_access_rules
+  - mcp__cisco-fmc__find_rules_by_ip_or_fqdn
+  - mcp__cisco-fmc__find_rules_for_target
+  - mcp__fmc-rest__list_access_rules
+  - mcp__fmc-rest__find_object_usage
+fw.traffic_logs:   manual      # FMC REST has no connection-event API; query the SIEM (eStreamer/syslog). Umbrella cloud FW: api /reports/v2/activity/firewall
+fw.block_indicator: api        # tier C: FMC PUT .../object/dynamicobjects/{id}/mappings?action=add, or Umbrella POST /policies/v2/destinationlists/{id}/destinations
+fw.change_rule:    mcp__fmc-rest-response__apply_object_changes   # tier C: only after preview_object_changes + approval; rules themselves: api + deployment
+
+# --- DNS / proxy (Umbrella) ---
+dns.logs:   api                # GET https://api.umbrella.com/reports/v2/activity/dns
+proxy.logs: api                # GET https://api.umbrella.com/reports/v2/activity/proxy
+# Cisco Secure Access tenants (not Umbrella) can use secure-access-mcp-community instead:
+#   dns.logs: mcp__secure-access__get_activity_dns   proxy.logs: mcp__secure-access__get_activity_proxy
+
+# --- Intel / assets ---
+ti.lookup:    api              # tier E: Umbrella Investigate GET /investigate/v2/domains/categorization/{domain}
+asset.lookup: [mcp__fmc-rest__get_inventory, api]   # api: FMC devicerecords, Umbrella roamingcomputers
+
+# --- SIEM ---
+siem.search: manual            # use the SIEM integration that receives FTD events
+
+# Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []
+#  - capability: fw.block_indicator
+#    when: "indicator.type == ipv4 and ti.verdict == malicious and not indicator.is_internal and target == 'SOC-Block-Dynamic'"
+#    notify: "#soc-incidents"

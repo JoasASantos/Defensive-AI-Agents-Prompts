@@ -1,0 +1,29 @@
+# Cortex XSOAR 8 capability mapping. Checked: 2026-12. See README.md.
+# No vendor MCP server for XSOAR confirmed; community server tool names are mostly TODO-verify.
+# "script" = skills/vendors/cortex-xsoar/scripts/cortex_xsoar_api.py (read-only by default).
+defaults:
+  siem_dialect: lucene        # XSOAR incident/indicator search syntax is Lucene-like (field:value and/or)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Case management ---
+case.search:  { tool: TODO-verify, api: "POST /xsoar/public/v1/incidents/search", script: "cortex_xsoar_api.py incidents --query 'status:active' --since 24h" }
+case.get:     { tool: TODO-verify, api: "GET /xsoar/public/v1/incident/load/{id}", script: "cortex_xsoar_api.py incident <id>" }
+case.create:  { tool: TODO-verify, api: "POST /xsoar/public/v1/incident", tier: "R*" }
+case.update:  { tool: TODO-verify, api: "POST /xsoar/public/v1/incident (id + version)", tier: "R*" }
+case.comment: { tool: TODO-verify, api: "POST /xsoar/public/v1/entry/note", tier: "R*" }
+siem.get_alert: { tool: TODO-verify, api: "GET /xsoar/public/v1/incident/load/{id}" }
+
+# --- Intel (local TIM) ---
+ti.lookup:  { tool: TODO-verify, api: "POST /xsoar/public/v1/indicators/search", script: "cortex_xsoar_api.py indicators --query 'value:evil.example'" }
+ti.reports: { tool: TODO-verify, api: "POST /xsoar/public/v1/indicators/search (type:Report, TODO-verify)" }
+
+# --- Orchestrated response (executed by downstream integrations through XSOAR) ---
+edr.isolate_host:   { tool: xsoar_execute_playbook, api: "POST /xsoar/public/v1/entry/execute/sync", tier: C }   # tool from community server README
+idp.disable_user:   { api: "POST /xsoar/public/v1/entry/execute/sync", tier: C }
+fw.block_indicator: { api: "POST /xsoar/public/v1/entry/execute/sync", tier: C }
+email.block_sender: { api: "POST /xsoar/public/v1/entry/execute/sync", tier: C }
+email.purge:        { api: "POST /xsoar/public/v1/entry/execute/sync", tier: D }
+notify.send:        { api: "POST /xsoar/public/v1/entry/execute/sync", tier: "R*" }
+
+preapproved_actions: []

@@ -1,0 +1,26 @@
+# Google Workspace: capability mapping (checked 2026-12)
+# MCP: gwsadm-mcp (community, https://github.com/shigechika/gwsadm-mcp), server name "gws-admin". Review before use.
+# API script: skills/vendors/google-workspace/scripts/google_workspace_api.py
+
+defaults:
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+idp.signin_logs:     [mcp__gws-admin__login_audit, mcp__gws-admin__ip_activity]   # API: google_workspace_api.py activity login
+idp.audit_logs:      mcp__gws-admin__admin_actions                                # API: activity admin|token|user_accounts
+idp.get_user:        [mcp__gws-admin__get_user, mcp__gws-admin__user_oauth_tokens]
+idp.list_privileged: api                                                          # google_workspace_api.py admins
+user.lookup:         mcp__gws-admin__get_user
+email.search:        [mcp__gws-admin__gmail_log_search, mcp__gws-admin__gmail_message_trace]
+cloud.audit_logs:    api                                                          # activity admin|drive|token|saml
+dlp.incidents:       api                                                          # google_workspace_api.py alerts (DLP alert types), activity rules
+case.search:         api                                                          # google_workspace_api.py alerts
+
+# --- tier C: approval required ---
+idp.revoke_sessions:   mcp__gws-admin__sign_out_user      # requires GWSADM_ENABLE_SIGN_OUT; or API sign-out
+idp.disable_user:      api                                # google_workspace_api.py suspend <user> --execute --confirm <user>
+idp.enable_user:       api                                # unsuspend
+idp.reset_credentials: api                                # force-password-change
+idp.remove_role:       manual
+
+preapproved_actions: []

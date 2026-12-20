@@ -1,0 +1,27 @@
+# TheHive + Cortex capability mapping. Checked: 2026-12. Official MCP: StrangeBeeCorp/TheHiveMCP.
+# MCP tool names below are copied from the server README; prefix as your client exposes them (mcp__thehive__...).
+# "script" = skills/vendors/thehive-cortex/scripts/thehive_cortex_api.py (read-only by default).
+defaults:
+  siem_dialect: thehive-query   # TheHive /api/v1/query JSON chain; not a SIEM dialect
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+case.search:  { tool: mcp__thehive__search-entities, api: "POST /api/v1/query (listCase)", script: "thehive_cortex_api.py cases --since 7d" }
+case.get:     { tool: mcp__thehive__get-resource, api: "GET /api/v1/case/{idOrName}", script: "thehive_cortex_api.py case <id>" }
+siem.get_alert: { tool: mcp__thehive__search-entities, api: "GET /api/v1/alert/{alertId}", script: "thehive_cortex_api.py alert <id>" }
+case.create:  { tool: mcp__thehive__manage-entities, api: "POST /api/v1/case | POST /api/v1/alert/{alertId}/case", tier: "R*" }
+case.update:  { tool: mcp__thehive__manage-entities, api: "PATCH /api/v1/case/{idOrName}", tier: "R*" }
+case.comment: { tool: mcp__thehive__manage-entities, api: "POST /api/v1/case/{caseId}/comment", tier: "R*" }
+
+ti.lookup:      { tool: mcp__thehive__execute-automation, api: "POST /api/v1/connector/cortex/job", tier: E }
+sandbox.submit: { tool: mcp__thehive__execute-automation, api: "POST /api/v1/connector/cortex/job (file analyzer)", tier: E }
+ti.reports:     { api: "GET /api/v1/connector/cortex/job/{jobId}", script: "thehive_cortex_api.py job <id>" }
+
+# Responders (tier C): the actual effect depends on the responder installed in Cortex
+fw.block_indicator: { tool: mcp__thehive__execute-automation, api: "POST /api/v1/connector/cortex/action", tier: C }
+idp.disable_user:   { tool: mcp__thehive__execute-automation, api: "POST /api/v1/connector/cortex/action", tier: C }
+edr.isolate_host:   { tool: mcp__thehive__execute-automation, api: "POST /api/v1/connector/cortex/action", tier: C }
+email.block_sender: { tool: mcp__thehive__execute-automation, api: "POST /api/v1/connector/cortex/action", tier: C }
+notify.send:        { tool: mcp__thehive__execute-automation, api: "POST /api/v1/connector/cortex/action (Mailer responder)", tier: "R*" }
+
+preapproved_actions: []

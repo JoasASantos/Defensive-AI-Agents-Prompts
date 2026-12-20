@@ -1,0 +1,51 @@
+# Microsoft Sentinel: capability -> tool mapping (checked 2026-12).
+# Server names follow mcp.json: sentinel-data (data exploration), sentinel-triage (triage), azure-mcp (Azure MCP Server).
+# "api:" entries are calls made with skills/vendors/microsoft-sentinel/scripts/microsoft_sentinel_api.py.
+# Full list of capabilities and action tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: kql
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:
+  tool: [mcp__sentinel-data__query_lake, mcp__sentinel-triage__RunAdvancedHuntingQuery, mcp__azure-mcp__monitor]
+  dialect: kql
+  fallback: "api: microsoft_sentinel_api.py query"
+siem.get_alert:    [mcp__sentinel-triage__GetIncidentById, mcp__sentinel-triage__GetAlertByID]
+siem.update_alert: "api: microsoft_sentinel_api.py update-incident / comment"   # R*, Sentinel Responder
+siem.list_rules:   "api: microsoft_sentinel_api.py rules"
+siem.deploy_rule:  "api: alertRules PUT (tier C, Contributor SP, prefer CI pipeline)"
+
+# --- Case management (Sentinel incidents) ---
+case.search:  mcp__sentinel-triage__ListIncidents
+case.get:     mcp__sentinel-triage__GetIncidentById
+case.comment: "api: microsoft_sentinel_api.py comment"
+case.update:  "api: microsoft_sentinel_api.py update-incident"
+
+# --- EDR / XDR (Defender data surfaced by the triage collection) ---
+edr.get_alert:        [mcp__sentinel-triage__GetAlertByID, mcp__sentinel-triage__GetDefenderMachineAlerts]
+edr.host_info:        [mcp__sentinel-triage__GetDefenderMachine, mcp__sentinel-triage__GetDefenderMachineLoggedOnUsers]
+edr.search_telemetry: mcp__sentinel-triage__RunAdvancedHuntingQuery
+edr.process_tree:     mcp__sentinel-triage__RunAdvancedHuntingQuery   # rebuild via DeviceProcessEvents query
+edr.file_prevalence:  [mcp__sentinel-triage__GetDefenderFileStatistics, mcp__sentinel-triage__GetDefenderFileRelatedMachines]
+
+# --- Identity / cloud logs (as KQL over Sentinel tables) ---
+idp.signin_logs:  { tool: mcp__sentinel-data__query_lake, table: "SigninLogs, AADNonInteractiveUserSignInLogs" }
+idp.audit_logs:   { tool: mcp__sentinel-data__query_lake, table: AuditLogs }
+idp.get_user:     [mcp__sentinel-data__analyze_user_entity, mcp__sentinel-data__get_entity_analysis]  # consumes SCUs
+cloud.audit_logs: { tool: mcp__sentinel-data__query_lake, table: "AzureActivity, AWSCloudTrail, GCPAuditLogs" }
+
+# --- Intel / assets / vulns ---
+ti.lookup:     [mcp__sentinel-data__analyze_url_entity, mcp__sentinel-data__get_entity_analysis]  # internal TI + Microsoft TI
+asset.lookup:  "api: microsoft_sentinel_api.py watchlist-items <alias>"
+vuln.findings: [mcp__sentinel-triage__GetDefenderMachineVulnerabilities, mcp__sentinel-triage__ListDefenderMachinesByVulnerability]
+
+# --- Response: Sentinel acts through playbooks (Logic Apps). Tier = the playbook's action tier. ---
+edr.isolate_host:    "api: microsoft_sentinel_api.py run-playbook (isolation playbook)"     # tier C
+idp.revoke_sessions: "api: microsoft_sentinel_api.py run-playbook (revoke-sessions playbook)" # tier C
+idp.disable_user:    "api: microsoft_sentinel_api.py run-playbook (disable-user playbook)"   # tier C
+fw.block_indicator:  "api: microsoft_sentinel_api.py run-playbook (block-IOC playbook)"      # tier C
+
+preapproved_actions: []

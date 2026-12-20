@@ -1,0 +1,23 @@
+# Akamai: capability mapping (checked 2026-12)
+# Official MCP (beta): https://techdocs.akamai.com/mcp-server/docs/configure-the-mcp-server-endpoint  (tool names TODO-verify)
+# Community read-only MCP: https://github.com/desty2k/readonly-mcp-akamai  (server name "akamai-readonly")
+# API script: skills/vendors/akamai/scripts/akamai_api.py
+
+defaults:
+  siem_dialect: spl            # set to the SIEM that ingests Akamai SIEM API events
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- WAF (read) ---
+waf.events: api                # akamai_api.py siem-events <configId> --since 1h --decode
+waf.rules:  api                # akamai_api.py appsec-configs | security-policies | export-config
+cloud.inventory: [mcp__akamai-readonly__search_properties, mcp__akamai-readonly__get_property_details, mcp__akamai-readonly__search_dns_records]
+ndr.flows:  { tool: mcp__akamai__TODO-verify, note: "Guardicore toolset in the official MCP server" }
+siem.search: manual
+
+# --- Response (tier C: approval required) ---
+waf.block:          api        # akamai_api.py append-network-list <listId> <ip> --execute --confirm <ip>, then activate-network-list
+fw.block_indicator: api        # same mechanism
+waf.change_rule:    manual     # new config version + POST /appsec/v1/activations through change management
+
+preapproved_actions: []

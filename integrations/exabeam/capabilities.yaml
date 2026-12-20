@@ -1,0 +1,46 @@
+# Exabeam New-Scale (hosted Exabeam MCP server, official, checked 2026-12) -> capability mapping
+# Server name assumed: "exabeam" (remote HTTP, https://api.<region>.exabeam.cloud/mcp, OAuth user-delegated).
+# Exabeam does NOT publish the hosted tool names: every MCP mapping is TODO-verify. Run /mcp (Claude Code) or
+# tools/list, then replace each "TODO-verify" with mcp__exabeam__<tool>.
+# "api" = documented REST endpoint, e.g. via skills/vendors/exabeam/scripts/exabeam_api.py
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: exabeam-search   # Exabeam search syntax (field:"value" AND/OR/NOT); not one of the generic dialects
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:       { tool: [TODO-verify, api], dialect: exabeam-search }   # api: POST /search/v2/events
+siem.get_alert:    [TODO-verify, api]      # api: GET /threat-center/v1/alerts/{alertId}, GET /threat-center/v1/cases/{caseId}
+siem.update_alert: [TODO-verify, api]      # api: POST /threat-center/v1/alerts/{alertId} | /cases/{caseId}; closure needs approval
+siem.list_rules:   TODO-verify             # MCP "list correlation rules" / "list analytics rules"
+siem.deploy_rule:  manual                  # tier C: Threat Detection Management UI after review
+
+# --- Case management (Threat Center) ---
+case.search:  [TODO-verify, api]           # api: POST /threat-center/v1/search/cases
+case.get:     [TODO-verify, api]           # api: GET /threat-center/v1/cases/{caseId}
+case.create:  [TODO-verify, api]           # api: POST /threat-center/v1/cases
+case.update:  [TODO-verify, api]           # api: POST /threat-center/v1/cases/{caseId}
+case.comment: TODO-verify                  # MCP "create case notes"; REST path TODO-verify
+
+# --- Context, assets, identity ---
+asset.lookup:   [TODO-verify, api]         # MCP Attack Surface Insights entity search; api: context-management/v1/tables/{id}/records
+user.lookup:    api                        # HR/AD context tables
+idp.get_user:   [TODO-verify, api]         # entity details + context tables
+idp.signin_logs: { tool: [TODO-verify, api], dialect: exabeam-search }   # activity_type:"authenticate"
+
+# --- Telemetry held in the SIEM (search only; containment lives in the sensor's own pack) ---
+edr.search_telemetry: { tool: [TODO-verify, api], dialect: exabeam-search }
+fw.traffic_logs:      { tool: [TODO-verify, api], dialect: exabeam-search }
+proxy.logs:           { tool: [TODO-verify, api], dialect: exabeam-search }
+dns.logs:             { tool: [TODO-verify, api], dialect: exabeam-search }
+cloud.audit_logs:     { tool: [TODO-verify, api], dialect: exabeam-search }
+
+# --- Not provided by Exabeam ---
+ti.lookup:        manual                   # use a TI pack (VirusTotal, GreyNoise, MISP...)
+edr.isolate_host: manual                   # tier C: EDR pack or SOAR
+idp.disable_user: manual                   # tier C: IdP pack
+
+# Tier C actions allowed WITHOUT asking. Keep empty unless a written playbook covers the exact action.
+preapproved_actions: []

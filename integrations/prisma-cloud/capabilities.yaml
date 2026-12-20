@@ -1,0 +1,35 @@
+# Prisma Cloud CSPM -> capability mapping (no CSPM MCP server known, checked 2026-12)
+# "api" = documented REST endpoint, called with skills/vendors/prisma-cloud/scripts/prisma_cloud_api.py
+# Cortex Cloud tenants: map the Cortex MCP Server tools here after `tools/list` (names TODO-verify).
+# Full list of capabilities and tiers: docs/capability-contract.md
+
+defaults:
+  siem_dialect: sql            # Prisma RQL is not in the dialect list; skills read "rql" from vendor notes below
+  query_language: rql          # config from cloud.resource / event from cloud.audit_logs / network from vpc.flow_record
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Cloud posture ---
+cspm.findings:      api        # GET /v2/alert?policy.type=config ; GET /alert/{id}
+cloud.inventory:    { tool: api, dialect: rql }   # POST /search/config
+cloud.iam_policies: { tool: api, dialect: rql }   # config from iam where ... (IAM query API, TODO-verify path)
+k8s.inventory:      { tool: api, dialect: rql }   # POST /search/config (TODO-verify api.name for K8s)
+cloud.audit_logs:   { tool: api, dialect: rql }   # POST /search/event
+ndr.flows:          { tool: api, dialect: rql }   # POST /search (network from vpc.flow_record)
+vuln.findings:      manual     # Prisma Cloud Compute console / API (TODO-verify)
+
+# --- Alerts ---
+siem.search:       { tool: api, dialect: rql }    # POST /search/event
+siem.get_alert:    api         # GET /alert/{id}?detailed=true
+siem.update_alert: api         # R*: POST /alert/dismiss (note required), POST /alert/reopen
+siem.list_rules:   manual      # policies (TODO-verify endpoint)
+
+# --- Response (outside Prisma unless the policy is remediable) ---
+cloud.quarantine_resource: api     # tier C: PATCH /alert/remediation/{id} (remediable policies only)
+cloud.disable_key:         manual  # tier C: use the provider pack (aws-security, microsoft-defender-for-cloud, google-security-command-center)
+cloud.delete_resource:     manual  # tier D: provider pack, named approver
+
+# Cortex Cloud (example, fill after tools/list):
+# cspm.findings: mcp__cortex__TODO-verify
+
+preapproved_actions: []

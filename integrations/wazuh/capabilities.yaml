@@ -1,0 +1,43 @@
+# Wazuh capability mapping (checked: 2026-12). Written for Wazuh 4.x; index/field names TODO-verify on 5.x.
+# Default MCP server: gbrigandi/mcp-server-wazuh (community, read-only), registered as "wazuh".
+# Optional: gensecaihq/Wazuh-MCP-Server (community, HTTP), registered as "wazuh-gensecai"; lines marked (gensecai).
+# Tool names copied from the projects' READMEs; confirm with /mcp or tools/list.
+# "api" = Wazuh manager API (:55000) or indexer (:9200), see skills/vendors/wazuh/references/api.md
+#        and scripts/wazuh_api.py.
+
+defaults:
+  siem_dialect: lucene        # DQL/Lucene in the dashboard; OpenSearch Query DSL via the indexer API
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- SIEM ---
+siem.search:       { tool: api, endpoint: "POST {INDEXER}/wazuh-alerts-4.x-*/_search", dialect: lucene }
+siem.get_alert:    { tool: api, endpoint: "POST {INDEXER}/wazuh-alerts-4.x-*/_search (ids query)" }
+#siem.get_alert:   mcp__wazuh-gensecai__get_wazuh_alerts               # (gensecai)
+siem.update_alert: manual        # Wazuh alerts have no status workflow
+siem.list_rules:   mcp__wazuh__get_wazuh_rules_summary
+siem.deploy_rule:  { tool: api, endpoint: "PUT /rules/files/{filename} then PUT /manager/analysisd/reload", tier: C }
+
+# --- Endpoint (agent) ---
+edr.get_alert:         { tool: api, endpoint: "POST {INDEXER}/wazuh-alerts-4.x-*/_search" }
+edr.host_info:         mcp__wazuh__get_wazuh_running_agents
+edr.search_telemetry:  { tool: api, endpoint: "POST {INDEXER}/wazuh-alerts-4.x-*,wazuh-archives-4.x-*/_search" }
+edr.process_tree:      manual    # rebuild from Sysmon EID 1 processGuid/parentProcessGuid, see references/queries.md
+edr.collect_artifacts: [mcp__wazuh__get_wazuh_agent_processes, mcp__wazuh__get_wazuh_agent_ports]
+edr.file_prevalence:   { tool: api, endpoint: "indexer aggregation on syscheck.sha256_after / data.win.eventdata.hashes" }
+edr.isolate_host:      { tool: api, endpoint: "PUT /active-response?agents_list=<id> (custom isolation script)", tier: C }
+edr.release_host:      { tool: api, endpoint: "PUT /active-response?agents_list=<id> (custom release script)", tier: C }
+edr.kill_process:      { tool: api, endpoint: "PUT /active-response (custom script)", tier: C }
+edr.quarantine_file:   manual    # or mcp__wazuh-gensecai__wazuh_quarantine_file (gensecai), tier C
+edr.add_ioc_block:     { tool: api, endpoint: "PUT /lists/files/{filename} (CDB list) + rule", tier: C }
+
+# --- Network / identity on the agent ---
+fw.block_indicator:  { tool: api, endpoint: "PUT /active-response command !firewall-drop", tier: C }
+idp.disable_user:    { tool: api, endpoint: "PUT /active-response command !disable-account", tier: C }
+
+# --- Vulnerabilities / assets ---
+vuln.findings: [mcp__wazuh__get_wazuh_vulnerability_summary, mcp__wazuh__get_wazuh_critical_vulnerabilities]
+asset.lookup:  { tool: api, endpoint: "GET /agents?agents_list=<id>; GET /syscollector/{agent_id}/os|hardware" }
+
+# Tier C actions allowed WITHOUT asking. Keep empty unless a written playbook covers the exact action and scope.
+preapproved_actions: []

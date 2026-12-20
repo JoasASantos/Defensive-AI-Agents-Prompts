@@ -1,0 +1,38 @@
+# Vectra AI Platform: capability mapping (checked 2026-12)
+# MCP server: https://github.com/vectra-ai-research/vectra-ai-mcp-server (official). Server name "vectra" in the client config.
+# API script: skills/vendors/vectra-ai/scripts/vectra_ai_api.py
+
+defaults:
+  siem_dialect: sql            # Vectra Investigations SQL (Trino-like, single SELECT, LIMIT + timestamp filter)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Alerts / search ---
+siem.get_alert:    [mcp__vectra__get_detection_details, mcp__vectra__get_detection_summary]
+siem.search:       { tool: mcp__vectra__run_investigation, results: mcp__vectra__get_investigation_results, dialect: sql }
+siem.update_alert: [mcp__vectra__create_assignment, mcp__vectra__create_entity_note, mcp__vectra__mark_detection_fixed]  # R*, triage profile
+
+# --- Network ---
+ndr.flows:  { tool: mcp__vectra__run_investigation, table: network.isession._all }
+ndr.pcap:   mcp__vectra__get_detection_pcap
+dns.logs:   { tool: mcp__vectra__run_investigation, table: network.dns._all }
+proxy.logs: { tool: mcp__vectra__run_investigation, table: network.http._all }
+
+# --- Entities ---
+edr.host_info: [mcp__vectra__get_host_details, mcp__vectra__lookup_host_by_ip]
+asset.lookup:  [mcp__vectra__list_entities, mcp__vectra__lookup_entity_info_by_name]
+idp.get_user:  mcp__vectra__get_account_details
+
+# --- Identity / cloud logs (only when those data sources are connected) ---
+idp.signin_logs:  { tool: mcp__vectra__run_investigation, table: m365.signins._all }
+idp.audit_logs:   { tool: mcp__vectra__run_investigation, table: m365.directory_audits._all }
+cloud.audit_logs: { tool: mcp__vectra__run_investigation, table: "aws.cloudtrail._all | azurecp.operations._all" }
+
+# --- Case ---
+case.comment: mcp__vectra__create_entity_note
+
+# --- Response (tier C): no MCP tool; Lockdown is run from the Vectra UI ---
+edr.isolate_host: manual   # host Lockdown via EDR integration; API TODO-verify
+idp.disable_user: manual   # account Lockdown via AD / Entra; API TODO-verify
+
+preapproved_actions: []

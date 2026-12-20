@@ -1,0 +1,40 @@
+# Palo Alto Networks NGFW (PAN-OS / Panorama) capability mapping.
+# MCP server: community Palo-MCP (https://github.com/apius-tech/Palo-MCP), registered as "panos".
+# Tool names copied from the server source (src/tools/*.ts), checked: 2026-12. See README.md.
+# Script fallback: skills/vendors/palo-alto-ngfw/scripts/palo_alto_ngfw_api.py
+defaults:
+  siem_dialect: panos-log-filter   # PAN-OS log filter syntax "( addr.src in 10.0.0.0/8 ) and ( action eq deny )"; not a SIEM dialect
+  timezone_of_sources: firewall-local   # log filters and receive_time use the device time zone: convert to UTC
+  autonomy: assisted
+
+# --- Network / firewall ---
+fw.traffic_logs: { tool: mcp__panos__get_traffic_logs, api: "type=log&log-type=traffic", script: "palo_alto_ngfw_api.py logs --type traffic" }
+proxy.logs:      { tool: mcp__panos__get_url_filter_logs, api: "type=log&log-type=url", script: "palo_alto_ngfw_api.py logs --type url" }
+siem.get_alert:  { tool: mcp__panos__get_threat_logs, api: "type=log&log-type=threat", script: "palo_alto_ngfw_api.py logs --type threat" }
+siem.search:
+  tool: [mcp__panos__get_traffic_logs, mcp__panos__get_threat_logs, mcp__panos__get_system_logs, mcp__panos__get_config_logs]
+  dialect: panos-log-filter
+  script: "palo_alto_ngfw_api.py logs --type <type> --query '<filter>'"
+dns.logs:        { tool: mcp__panos__get_threat_logs, note: "DNS Security / spyware DNS signatures in threat log; TODO-verify subtype per PAN-OS version" }
+fw.get_rules:
+  tool: [mcp__panos__get_security_rules, mcp__panos__get_nat_rules, mcp__panos__get_address_objects, mcp__panos__get_address_groups, mcp__panos__panorama_get_pre_rules, mcp__panos__panorama_get_post_rules]
+  script: "palo_alto_ngfw_api.py rules"
+ndr.pcap:        manual   # Monitor > Packet Capture, or threat log PCAP export in the web UI
+
+# --- Context ---
+asset.lookup:    { tool: [mcp__panos__get_arp_table, mcp__panos__get_dhcp_leases], script: "palo_alto_ngfw_api.py op '<show arp><entry name = \"all\"/></show>'" }
+idp.get_user:    { tool: [mcp__panos__get_userid_mappings, mcp__panos__get_globalprotect_users], note: "IP-to-user mapping only, not IdP profile" }
+
+# --- Response (tier C, always approval) ---
+fw.block_indicator:
+  tool: manual
+  api: "type=user-id register IP->tag (Dynamic Address Group referenced by a deny rule), with timeout"
+  script: "palo_alto_ngfw_api.py tag-ip --ip <ip> --tag <tag> --timeout 86400 --execute --confirm <ip>"
+  alt: "Append to the External Dynamic List file you host (manual), or add_address_object + group + commit"
+  tier: C
+fw.change_rule:  { tool: [mcp__panos__add_security_rule, mcp__panos__set_security_rule_disabled, mcp__panos__commit], tier: C, note: "Human change process; deny by default in client permissions" }
+
+preapproved_actions: []
+#  - capability: fw.block_indicator
+#    when: "indicator.type == ipv4 and indicator is external and ti.verdict == malicious and timeout <= 86400"
+#    notify: "#soc-network"

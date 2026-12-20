@@ -1,0 +1,44 @@
+# Sophos Central: capability mapping (checked 2026-12)
+# MCP server: https://github.com/Aaronjacobs000/sophos-mcp (community, npm sophos-central-mcp-server).
+# Server name assumed "sophos" in the client config. Tool names copied from its README.
+# API script: skills/vendors/sophos-central/scripts/sophos_central_api.py
+
+defaults:
+  siem_dialect: sql          # Sophos XDR Data Lake SQL (table xdr_data); Live Discover uses osquery SQL
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- EDR / XDR (read) ---
+edr.get_alert:        [mcp__sophos__sophos_get_alert, mcp__sophos__sophos_run_detections_query]
+edr.search_telemetry: { tool: mcp__sophos__sophos_run_xdr_query, dialect: sql }
+edr.process_tree:     { tool: mcp__sophos__sophos_run_xdr_query, dialect: sql, note: "no dedicated tree tool; use references/queries.md" }
+edr.host_info:        [mcp__sophos__sophos_get_endpoint, mcp__sophos__sophos_get_endpoint_isolation_status]
+edr.file_prevalence:  { tool: mcp__sophos__sophos_run_xdr_query, dialect: sql }
+edr.collect_artifacts: { tool: mcp__sophos__sophos_run_live_discover_query, dialect: osquery, note: "quota 10 runs/min, 500/day" }
+asset.lookup:         mcp__sophos__sophos_list_endpoints
+
+# --- SIEM-like (Sophos alerts and Data Lake) ---
+siem.search:       { tool: mcp__sophos__sophos_run_xdr_query, dialect: sql }
+siem.get_alert:    mcp__sophos__sophos_get_alert
+siem.update_alert: mcp__sophos__sophos_acknowledge_alert      # R*: alert state only
+
+# --- Cases ---
+case.search:  mcp__sophos__sophos_list_cases
+case.get:     [mcp__sophos__sophos_get_case, mcp__sophos__sophos_list_case_detections]
+case.create:  mcp__sophos__sophos_create_case
+case.update:  mcp__sophos__sophos_update_case
+
+# --- Response (tier C: approval required) ---
+edr.isolate_host:   mcp__sophos__sophos_isolate_endpoint      # or: sophos_central_api.py isolate <id> --execute --confirm <id>
+edr.release_host:   mcp__sophos__sophos_release_endpoint
+edr.add_ioc_block:  api       # sophos_central_api.py block-sha256 <hash> --execute --confirm <hash>  (POST /endpoint/v1/settings/blocked-items)
+edr.kill_process:   manual    # Central console > device > Live Response
+edr.quarantine_file: manual   # TODO-verify; on-demand scan: POST /endpoint/v1/endpoints/{id}/scans
+# --- Tier D ---
+edr.remediate_host: manual
+
+# --- Not mapped (TODO-verify) ---
+idp.get_user:    manual       # Sophos ITDR via Fusion Identity GraphQL, TODO-verify
+email.search:    manual       # Sophos Central Email API, TODO-verify
+
+preapproved_actions: []

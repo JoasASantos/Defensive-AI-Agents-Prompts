@@ -1,0 +1,23 @@
+# F5 BIG-IP / Distributed Cloud: capability mapping (checked 2026-12)
+# No official management MCP server. Community read-only: https://github.com/f5-rahm/f5-mcp (server name "f5")
+# API script: skills/vendors/f5/scripts/f5_api.py
+
+defaults:
+  siem_dialect: spl            # set to the SIEM receiving ASM/AFM remote logs
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Read ---
+waf.events:      api           # f5_api.py asm-events --since 2h --ip <ip>
+waf.rules:       api           # f5_api.py asm-policies
+fw.get_rules:    api           # f5_api.py address-lists (AFM)
+fw.traffic_logs: manual        # AFM logs in SIEM
+cloud.inventory: [mcp__f5__obj_list, api]   # f5_api.py virtuals | pools | xc-namespaces
+siem.search:     manual
+
+# --- Response (tier C: approval required) ---
+waf.block:          api        # f5_api.py block-ip <address-list> <ip> --execute --confirm <ip>
+fw.block_indicator: api        # same (AFM address-list referenced by a deny rule)
+waf.change_rule:    manual     # ASM policy change + apply-policy, or AS3, via change management
+
+preapproved_actions: []

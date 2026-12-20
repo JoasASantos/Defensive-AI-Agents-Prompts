@@ -1,0 +1,21 @@
+# Tines capability mapping. Checked: 2026-12. First-party MCP tool names are unpublished: TODO-verify via /mcp.
+# For SOC actions, prefer a custom Tines MCP server whose tools are your own approval-gated stories.
+# "script" = skills/vendors/tines/scripts/tines_api.py (read-only by default).
+defaults:
+  siem_dialect: tines-case-filter   # v3 case search JSON filter; not a SIEM dialect
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+case.search:  { tool: TODO-verify, api: "POST /api/v3/cases/search", script: "tines_api.py cases --status open --priority high,critical" }
+case.get:     { tool: TODO-verify, api: "GET /api/v2/cases/{case_id}", script: "tines_api.py case <id>" }
+case.create:  { tool: TODO-verify, api: "POST /api/v2/cases", tier: "R*" }
+case.update:  { tool: TODO-verify, api: "PUT /api/v2/cases/{case_id}", tier: "R*" }
+case.comment: { tool: TODO-verify, api: "POST /api/v2/cases/{case_id}/comments", tier: "R*" }
+notify.send:  { tool: TODO-verify, note: "custom MCP tool or webhook backed by a notification story", tier: "R*" }
+
+# Containment runs in downstream products through your own stories (custom MCP server tools). Names are yours.
+edr.isolate_host:   { tool: TODO-verify, note: "custom MCP tool -> story with approval prompt", tier: C }
+idp.disable_user:   { tool: TODO-verify, note: "custom MCP tool -> story with approval prompt", tier: C }
+fw.block_indicator: { tool: TODO-verify, note: "custom MCP tool -> story with approval prompt", tier: C }
+
+preapproved_actions: []

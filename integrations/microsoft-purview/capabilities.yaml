@@ -1,0 +1,23 @@
+# Microsoft Purview: capability mapping (checked 2026-12)
+# No dedicated DLP/IRM/audit MCP server known. API script: skills/vendors/microsoft-purview/scripts/microsoft_purview_api.py
+# Optional: Microsoft MCP Server for IT Admins ("entra") can issue the same Graph calls via microsoft_graph_get (TODO-verify /security/* access).
+
+defaults:
+  siem_dialect: kql          # Defender XDR advanced hunting / Sentinel (CloudAppEvents, OfficeActivity)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+dlp.incidents:       api      # microsoft_purview_api.py dlp-alerts --since 7d
+dlp.update_incident: api      # microsoft_purview_api.py update-alert <id> --status inProgress --comment "..."
+dlp.policies:        manual   # Get-DlpCompliancePolicy / Get-DlpComplianceRule (Security & Compliance PowerShell)
+cloud.audit_logs:    api      # microsoft_purview_api.py audit-search --since 24h --operation MailItemsAccessed --user x
+siem.search:         { tool: api, dialect: kql, note: "audit query API for unified audit log; KQL for Defender/Sentinel copies" }
+email.search:        api      # audit-search on Exchange operations; eDiscovery searches in the portal
+email.mailbox_rules: api      # audit-search --operation New-InboxRule,Set-InboxRule,UpdateInboxRules
+case.search:         api      # microsoft_purview_api.py ediscovery-cases
+case.get:            api
+
+# --- tier D: always a named approver ---
+email.purge:         api      # microsoft_purview_api.py purge <caseId> <searchId> --execute --confirm <searchId> (recoverable by default)
+
+preapproved_actions: []

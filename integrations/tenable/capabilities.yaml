@@ -1,0 +1,32 @@
+# Tenable (Vulnerability Management / Tenable One) capability mapping. Checked: 2026-12.
+# MCP tool names from the official Tenable Hexa AI MCP docs; server registered as "tenable".
+# Source: https://docs.tenable.com/vulnerability-management/Content/getting-started/hexa-AI-MCP.htm
+defaults:
+  # No SIEM dialect: Tenable uses API filter objects (exports) and Explorer filters, not a query language.
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- Vulnerabilities ---
+vuln.findings:
+  tool: [mcp__tenable__vm_explorer_list_vulnerabilities, mcp__tenable__vm_explorer_list_assets_with_vulnerabilities, mcp__tenable__tenable_one_search_findings]
+  api: "POST /vulns/export -> GET /vulns/export/{export_uuid}/status -> GET /vulns/export/{export_uuid}/chunks/{chunk_id}"
+  script: "skills/vendors/tenable/scripts/tenable_api.py vulns"
+vuln.intel:
+  tool: mcp__tenable__plugins_search_plugins
+  note: "VPR, CVSS, exploit flags from plugin attributes; add EPSS/KEV from vuln-intel skills"
+
+# --- Assets ---
+asset.lookup:
+  tool: mcp__tenable__tenable_one_search_assets
+  api: "GET /assets/{asset_uuid}"
+  script: "tenable_api.py asset <uuid> | tenable_api.py assets"
+
+# --- Not provided by Tenable VM ---
+cloud.inventory: manual        # use the tenable-cloud-security or cloud-provider pack
+case.create: manual            # use a ticketing pack (jira, servicenow-secops, thehive-cortex)
+
+# --- Write operations outside the capability contract (gate them) ---
+# tagging: mcp__tenable__tagging_create_tag, mcp__tenable__tagging_add_tags_assets   (ask)
+# scans:   mcp__tenable__scan_create, mcp__tenable__scan_launch                       (deny by default)
+
+preapproved_actions: []

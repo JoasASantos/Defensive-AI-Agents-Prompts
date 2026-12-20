@@ -1,0 +1,36 @@
+# Bitdefender GravityZone -> capability mapping.
+# MCP: community WYRE-AI/bitdefender-mcp registered as "gravityzone" (read-only; tool names from its README, checked 2026-12).
+# Write actions go through the API script (skills/vendors/bitdefender-gravityzone/scripts/bitdefender_gravityzone_api.py)
+# with --execute/--confirm, using a separate response API key.
+
+defaults:
+  siem_dialect: manual          # GravityZone search runs in the console; see references/queries.md
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+# --- EDR / XDR ---
+edr.get_alert:        [mcp__gravityzone__bitdefender_list_incidents, mcp__gravityzone__bitdefender_get_incident]
+edr.host_info:        [mcp__gravityzone__bitdefender_get_endpoint, mcp__gravityzone__bitdefender_list_endpoints]
+edr.process_tree:     mcp__gravityzone__bitdefender_get_incident   # incident graph nodes; full tree in console
+edr.search_telemetry: manual
+edr.file_prevalence:  manual
+edr.collect_artifacts: manual
+edr.isolate_host:     api   # createIsolateEndpointTask (incidents v1.1), tier C
+edr.release_host:     api   # createRestoreEndpointFromIsolationTask (incidents v1.1), tier C
+edr.add_ioc_block:    api   # addToBlocklist (incidents v1.2), tier C
+edr.kill_process:     api   # createResponseAction (incidents v1.0), action types TODO-verify, tier C
+edr.quarantine_file:  api   # createAddFileToQuarantineTask (quarantine/computers), params TODO-verify, tier C
+edr.remediate_host:   manual   # tier D, console with named approver
+
+# --- Incidents / cases ---
+siem.get_alert:    mcp__gravityzone__bitdefender_get_incident
+case.search:       mcp__gravityzone__bitdefender_list_incidents
+case.get:          mcp__gravityzone__bitdefender_get_incident
+siem.update_alert: api   # changeIncidentStatus / updateIncidentNote
+siem.list_rules:   api   # getCustomRulesList
+siem.deploy_rule:  api   # createCustomRule / updateCustomRule, tier C
+
+# --- Assets ---
+asset.lookup: [mcp__gravityzone__bitdefender_get_endpoint, mcp__gravityzone__bitdefender_list_network_inventory]
+
+preapproved_actions: []

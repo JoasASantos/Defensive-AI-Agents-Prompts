@@ -1,0 +1,26 @@
+# Microsoft Entra ID: capability mapping (checked 2026-12)
+# MCP: Microsoft MCP Server for IT Admins (official, https://github.com/microsoft/EnterpriseMCP), server name "entra".
+# The server exposes generic Graph tools; the "path" hint tells the agent which Graph call to make.
+# API script: skills/vendors/microsoft-entra-id/scripts/microsoft_entra_id_api.py
+
+defaults:
+  siem_dialect: kql            # if logs land in Sentinel / Log Analytics (SigninLogs, AuditLogs)
+  timezone_of_sources: UTC
+  autonomy: assisted
+
+idp.signin_logs:     { tool: mcp__entra__microsoft_graph_get, path: "/auditLogs/signIns" }
+idp.audit_logs:      { tool: mcp__entra__microsoft_graph_get, path: "/auditLogs/directoryAudits" }
+idp.get_user:        { tool: mcp__entra__microsoft_graph_get, path: "/users/{id}" }
+idp.list_privileged: { tool: mcp__entra__microsoft_graph_get, path: "/roleManagement/directory/roleAssignments?$expand=principal" }
+user.lookup:         { tool: mcp__entra__microsoft_graph_get, path: "/users/{id}?$select=displayName,department,jobTitle,employeeType&$expand=manager" }
+cloud.audit_logs:    { tool: mcp__entra__microsoft_graph_get, path: "/auditLogs/directoryAudits" }
+cloud.iam_policies:  { tool: mcp__entra__microsoft_graph_get, path: "/identity/conditionalAccess/policies" }
+
+# --- tier C: approval required ---
+idp.revoke_sessions:   { tool: mcp__entra__microsoft_graph_post,  path: "/users/{id}/revokeSignInSessions" }
+idp.disable_user:      { tool: mcp__entra__microsoft_graph_patch, path: "/users/{id}", body: { accountEnabled: false } }
+idp.enable_user:       { tool: mcp__entra__microsoft_graph_patch, path: "/users/{id}", body: { accountEnabled: true } }
+idp.reset_credentials: api     # microsoft_entra_id_api.py confirm-compromised <id> (forces risk-based remediation); password reset manual
+idp.remove_role:       { tool: mcp__entra__microsoft_graph_delete, path: "/roleManagement/directory/roleAssignments/{id}" }
+
+preapproved_actions: []
